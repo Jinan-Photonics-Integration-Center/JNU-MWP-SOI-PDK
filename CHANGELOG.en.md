@@ -9,6 +9,10 @@
 
 Updates are listed newest first. Historical dates follow Git commit dates in Beijing time (UTC+8). Related changes on the same day are grouped; the full commit history shows the content and timestamp of every commit.
 
+## 2026-12-01 · Installer update check
+
+- The public PDK installer keeps local commits when main already includes the remote revision. When the histories diverge, it reports the commit count on each side and shows how to merge manually.
+
 ## 2026-11-30 · V1.12 development branch
 
 - V1.11 was merged into `main` in PR #12. The development branch and menu version advance to V1.12.

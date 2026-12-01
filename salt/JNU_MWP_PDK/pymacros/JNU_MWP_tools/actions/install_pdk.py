@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-11
+# 时间: 2026-12
 
 """拖入安装宏与菜单共用的 Git 安装器；后台任务不接触 KLayout 对象。"""
 
@@ -173,18 +173,26 @@ def checkout(git, directory, url, notify):
     if directory.exists():
         check_checkout(git, directory, url)
         notify("检查远端更新……")
-        _git(git, directory, "fetch", "origin", "main")
-        local = _git(git, directory, "rev-parse", "HEAD")
+        _git(git, directory, "fetch", "origin", "+refs/heads/main:refs/remotes/origin/main")
         remote = _git(git, directory, "rev-parse", "refs/remotes/origin/main")
-        base = _git(git, directory, "merge-base", "HEAD", "refs/remotes/origin/main")
-        if base != local:
-            raise RuntimeError("本地 main 有未发布提交或已分歧，请人工处理：%s" % directory)
-        if local == remote:
+        ahead, behind = map(int, _git(git, directory, "rev-list", "--left-right",
+                                      "--count", "HEAD..." + remote).split())
+        if ahead and behind:
+            raise RuntimeError(
+                "本地 main 与远端已分歧：本地独有 %d 个提交，远端独有 %d 个提交。\n"
+                "在以下目录打开终端，运行 git log --left-right --oneline HEAD...origin/main 查看差异。\n"
+                "如需保留本地提交并合入远端更新，可运行 git merge --no-overwrite-ignore origin/main。"
+                "若有冲突，可运行 git merge --abort 撤销本次合并。\n%s" % (ahead, behind, directory))
+        if ahead and url == PRIVATE_URL:
+            raise RuntimeError("白盒器件库有 %d 个本地未发布提交，请先处理：%s" % (ahead, directory))
+        if ahead:
+            notify("已包含远端最新版本，保留本地的 %d 个提交。" % ahead)
+        elif not behind:
             notify("已是最新版本。")
         else:
             notify("正在更新……")
             try:
-                _git(git, directory, "merge", "--ff-only", "refs/remotes/origin/main")
+                _git(git, directory, "merge", "--ff-only", "--no-overwrite-ignore", remote)
             except RuntimeError as error:
                 raise RuntimeError("更新未完成；本地未跟踪文件若与新版同名，请备份后移开。所有本地文件已保留：%s\n%s" % (directory, error)) from error
     else:
@@ -246,7 +254,7 @@ def _probe_branch_update(repository, url, timeout, *, authenticated=False):
     remote_revision, separator, branch = remote_line.partition("\t")
     if not separator or branch != "refs/heads/main" or remote_revision == local_revision:
         return None
-    if authenticated and read("merge-base", "--is-ancestor", remote_revision, local_revision) is not None:
+    if read("merge-base", "--is-ancestor", remote_revision, local_revision) is not None:
         # 本机已包含远端版本，避免把本机超前误报为有更新。
         return None
     return local_revision, remote_revision

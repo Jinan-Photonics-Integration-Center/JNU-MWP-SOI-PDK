@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-11
+# 时间: 2026-12
 
 """在临时 Git 仓库与 KLayout GUI 中验证安装、更新、保护及后台任务。"""
 
@@ -134,7 +134,19 @@ def verify_git_install():
         git(checkout, "config", "user.name", "Installer Test")
         git(checkout, "config", "user.email", "installer@example.invalid")
         git(checkout, "commit", "--allow-empty", "-m", "Unpublished change")
-        reject(lambda: installer.update_public(home), "未发布提交")
+        original_head = git(checkout, "rev-parse", "HEAD")
+        assert installer.probe_main_update(home) is None
+        messages = []
+        installer.update_public(home, messages.append)
+        assert any("保留本地的 1 个提交" in message for message in messages)
+        assert git(checkout, "rev-parse", "HEAD") == original_head
+        git(public, "commit", "--allow-empty", "-m", "New release")
+        assert installer.probe_main_update(home) is not None
+        reject(lambda: installer.update_public(home), "本地独有 1 个提交，远端独有 1 个提交")
+        assert git(checkout, "rev-parse", "HEAD") == original_head
+        git(checkout, "merge", "--no-edit", "--no-overwrite-ignore", "origin/main")
+        installer.update_public(home)
+        assert installer.probe_main_update(home) is None
         assert installer.probe_private_update(home) is None, "未安装白盒不提示"
         installer.install_private(home)
         private_checkout = home / "jnu_private"
