@@ -11,7 +11,7 @@ Updates are listed newest first. Historical dates follow Git commit dates in Bei
 
 ## 2026-12-01 · Installer update check
 
-- The public PDK installer keeps local commits when main already includes the remote revision. When the histories diverge, it reports the commit count on each side and shows how to merge manually.
+- The public PDK installer keeps local commits when main already includes the remote revision. If the histories diverge, users can back up local commits to a local branch and return the installation to the official main branch for future updates.
 
 ## 2026-11-30 · V1.12 development branch
 

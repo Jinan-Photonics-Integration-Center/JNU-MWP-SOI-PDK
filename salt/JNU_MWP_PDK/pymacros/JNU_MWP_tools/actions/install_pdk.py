@@ -167,8 +167,17 @@ def check_checkout(git, directory, url):
         raise RuntimeError("检测到已跟踪文件的本地修改，请先保存并处理：%s\n%s" % (directory, tracked))
 
 
-def checkout(git, directory, url, notify):
-    """仅克隆新目录，或把干净 main 快进至远端；失败保留所有数据。"""
+class DivergedPublicMain(RuntimeError):
+    def __init__(self, directory, local, remote, ahead, behind):
+        self.revisions = (directory.resolve(), local, remote)
+        super().__init__(
+            "本地独有 %d 个提交，远端独有 %d 个提交。点击“备份并同步 main”可把本地提交"
+            "保存到本机备份分支，并让当前安装使用官方版本。本地提交中的自定义功能将只在备份分支中可用。"
+            "也可以直接关闭窗口。\n%s" % (ahead, behind, directory))
+
+
+def checkout(git, directory, url, notify, recovery=None):
+    """常规更新仅快进；公开库分歧时可由用户确认备份后重新对齐。"""
     directory = Path(directory)
     if directory.exists():
         check_checkout(git, directory, url)
@@ -178,14 +187,26 @@ def checkout(git, directory, url, notify):
         ahead, behind = map(int, _git(git, directory, "rev-list", "--left-right",
                                       "--count", "HEAD..." + remote).split())
         if ahead and behind:
-            raise RuntimeError(
-                "本地 main 与远端已分歧：本地独有 %d 个提交，远端独有 %d 个提交。\n"
-                "在以下目录打开终端，运行 git log --left-right --oneline HEAD...origin/main 查看差异。\n"
-                "如需保留本地提交并合入远端更新，可运行 git merge --no-overwrite-ignore origin/main。"
-                "若有冲突，可运行 git merge --abort 撤销本次合并。\n%s" % (ahead, behind, directory))
-        if ahead and url == PRIVATE_URL:
+            if url != PUBLIC_URL:
+                raise RuntimeError("白盒器件库 main 已分歧，请先处理本地提交：%s" % directory)
+            local = _git(git, directory, "rev-parse", "HEAD")
+            divergence = DivergedPublicMain(directory, local, remote, ahead, behind)
+            if recovery != divergence.revisions:
+                raise divergence
+            backup = "jnu-backup/main-" + local
+            if not _git(git, directory, "branch", "--list", backup):
+                _git(git, directory, "branch", backup, local)
+            if _git(git, directory, "rev-parse", "refs/heads/" + backup) != local:
+                raise RuntimeError("同名备份分支指向其他提交，请检查：%s" % backup)
+            notify("原 main 已备份到本机分支：" + backup)
+            try:
+                _git(git, directory, "switch", "--no-overwrite-ignore", "-C", "main", remote)
+            except RuntimeError as error:
+                raise RuntimeError("无法切换到官方版本。请检查未完成的 Git 操作或与新版同名的本地文件：%s" % directory) from error
+            notify("main 已同步到官方版本。")
+        elif ahead and url == PRIVATE_URL:
             raise RuntimeError("白盒器件库有 %d 个本地未发布提交，请先处理：%s" % (ahead, directory))
-        if ahead:
+        elif ahead:
             notify("已包含远端最新版本，保留本地的 %d 个提交。" % ahead)
         elif not behind:
             notify("已是最新版本。")
@@ -314,13 +335,13 @@ def _link_directory(source, target):
         raise RuntimeError("目录联接核验失败：%s" % target)
 
 
-def install_public(home, notify=lambda _message: None):
+def install_public(home, notify=lambda _message: None, recovery=None):
     home = Path(home).resolve()
     _check_legacy(home)
     repository = _existing_public_checkout(home)
     if repository is None:
         repository = home / "jnu_repositories" / "JNU-MWP-SOI-PDK"
-    repository = checkout(find_git(), repository, PUBLIC_URL, notify)
+    repository = checkout(find_git(), repository, PUBLIC_URL, notify, recovery)
     source = repository / PDK_RELATIVE
     if not (source / "JNU_MWP_PDK.lyt").is_file():
         raise RuntimeError("克隆中缺少 JNU_MWP_PDK.lyt，未建立安装联接。")
@@ -331,10 +352,10 @@ def install_public(home, notify=lambda _message: None):
     return "安装/更新完成。请保存版图并重启 KLayout。\n源码：%s" % repository
 
 
-def update_public(home, notify=lambda _message: None):
+def update_public(home, notify=lambda _message: None, recovery=None):
     if _existing_public_checkout(home) is None:
         raise RuntimeError("尚未安装 Git 克隆版 PDK，请先运行 Install_JNU_PDK.lym。")
-    return install_public(home, notify)
+    return install_public(home, notify, recovery)
 
 
 def install_private(home, notify=lambda _message: None):
@@ -355,6 +376,7 @@ def show_installer(mode="install", execute=True, auto_start=False):
         def __init__(self):
             super().__init__(app.main_window())
             self.busy = False
+            self.recovery = None
             self.events = queue.Queue()
             self.setWindowTitle("JNU PDK Installer")
             self.resize(640, 330)
@@ -402,11 +424,16 @@ def show_installer(mode="install", execute=True, auto_start=False):
             self.start_button.setEnabled(False)
             self.close_button.setEnabled(False)
             self.output.setPlainText("正在检查安装环境……")
+            recovery, self.recovery = self.recovery, None
+            self.start_button.setText("安装" if mode == "install" else "检查并更新")
 
             def worker():
                 try:
-                    result = task(home, lambda message: self.events.put(("progress", message)))
+                    options = {"recovery": recovery} if recovery is not None else {}
+                    result = task(home, lambda message: self.events.put(("progress", message)), **options)
                     self.events.put(("done", result))
+                except DivergedPublicMain as error:
+                    self.events.put(("diverged", error))
                 except Exception as error:
                     self.events.put(("error", str(error)))
 
@@ -417,12 +444,15 @@ def show_installer(mode="install", execute=True, auto_start=False):
         def poll(self):
             while not self.events.empty():
                 kind, message = self.events.get_nowait()
-                self.output.appendPlainText(message)
+                self.output.appendPlainText(str(message))
+                if kind == "diverged":
+                    self.recovery = message.revisions
+                    self.start_button.setText("备份并同步 main")
                 if kind != "progress":
                     self.timer.stop()
                     self.busy = False
                     self.close_button.setEnabled(True)
-                    self.start_button.setEnabled(kind == "error")
+                    self.start_button.setEnabled(kind in ("error", "diverged"))
 
     dialog = InstallerDialog()
     if auto_start:
