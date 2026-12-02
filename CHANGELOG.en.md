@@ -9,6 +9,10 @@
 
 Updates are listed newest first. Historical dates follow Git commit dates in Beijing time (UTC+8). Related changes on the same day are grouped; the full commit history shows the content and timestamp of every commit.
 
+## 2026-12-02 · M1 heater spacing
+
+- The minimum edge-to-edge spacing on M1 (11/0) increases from 6 µm to 8 µm with the existing 2 nm DRC tolerance.
+
 ## 2026-12-01 · Installer update check
 
 - The public PDK installer keeps local commits when main already includes the remote revision. If the histories diverge, users can back up local commits to a local branch and return the installation to the official main branch for future updates.
