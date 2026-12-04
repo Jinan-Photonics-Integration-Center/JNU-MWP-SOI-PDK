@@ -9,6 +9,10 @@
 
 Updates are listed newest first. Historical dates follow Git commit dates in Beijing time (UTC+8). Related changes on the same day are grouped; the full commit history shows the content and timestamp of every commit.
 
+## 2026-12-04 · Thermal phase shifter and optical switch blackboxes
+
+- Add a thermal phase shifter PCell with a 100 × 3 µm heater, two 15 × 10 µm M2 contact paths and a 0.5 µm waveguide by default. Both optical switch blackboxes now include their source M1 heaters and M2 paths.
+
 ## 2026-12-02 · M1 heater spacing
 
 - The minimum edge-to-edge spacing on M1 (11/0) increases from 6 µm to 8 µm with the existing 2 nm DRC tolerance.

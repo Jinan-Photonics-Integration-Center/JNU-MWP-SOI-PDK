@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-11
+# 时间: 2026-12
 
 """验证目录联接安装、已有目录保护与真实 KLayout 冷启动。"""
 
@@ -25,7 +25,7 @@ def probe():
     expected = {"Pcell_Bend_90deg", "Pcell_Microring_DoubleBus", "Pcell_Archimedean_Spiral",
                 "Pcell_Paperclip_Spiral", "Pcell_Paperclip_Spiral_with_Composite_Waveguide",
                 "Pcell_Taper", "Pcell_S_Bend", "Pcell_Straight_Waveguide",
-                "Pcell_Waveguide_Bump"}
+                "Pcell_Thermo_Optic_Phase_Shifter", "Pcell_Waveguide_Bump"}
     assert set(white.layout().pcell_names()) == expected
     assert not black.layout().pcell_names()
     source = home / "salt" / "JNU_MWP_PDK"

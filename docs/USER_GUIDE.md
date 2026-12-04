@@ -22,10 +22,11 @@
 <a id="zh-devices"></a>
 ### 2. 器件与参数
 
-`JNULib` 中可直接放置的 9 类 PCell：
+`JNULib` 中可直接放置的 10 类 PCell：
 
 | PCell | 主要用途与参数 |
 |---|---|
+| `Pcell_Thermo_Optic_Phase_Shifter` | 单臂热移相器。可调 M1 加热段长宽、M2 接触区长宽和 Si 波导宽度。 |
 | `Straight_Waveguide` | 恒定宽度直波导，设置长度与宽度。 |
 | `Bend_90deg` | 90° 弯曲，选择 Circular、Bezier 或 Euler，并设置对应半径或曲率参数。 |
 | `S_Bend` | S 形连接，设置水平长度、纵向偏移、宽度与弯曲类型。 |
@@ -46,7 +47,7 @@
 
 ### 3. 固定器件与黑盒
 
-`JNULib_BlackBox` 随仓库提供 29 个固定黑盒 GDS（原有 24 个，加五个器件：`Crossing4`、`1310_TE_Terminator`、`1550_TE_Terminator`、`1310_Ybranch`、`1550_Ybranch`）。这五个固定器件在 `JNULib` 中使用相同新名称。所有 PCell，包括 `Pcell_Waveguide_Bump`，仅在 `JNULib` 中提供，不加入黑盒库。黑盒仅保留矩形占位、PinRec 端口与端口名、DevRec 边界及器件名标签；不保留源 GDS 的其他 Text 或内部物理结构。
+`JNULib_BlackBox` 随仓库提供 29 个固定黑盒 GDS（原有 24 个，加五个器件：`Crossing4`、`1310_TE_Terminator`、`1550_TE_Terminator`、`1310_Ybranch`、`1550_Ybranch`）。这五个固定器件在 `JNULib` 中使用相同新名称。所有 PCell，包括 `Pcell_Waveguide_Bump`，仅在 `JNULib` 中提供，不加入黑盒库。黑盒仅保留矩形占位、PinRec 端口与端口名、DevRec 边界及器件名标签；两款光开关还显示 M1 加热器和 M2 接触区 Path。
 
 全部固定白盒 GDS 均由另行授权的 [JNU-MWP-SOI-Library](https://github.com/Jerry-behappy/JNU-MWP-SOI-Library) 提供，公开 PDK 仓库不含白盒 GDS。按 [README 中的白盒说明](../README.md#更新与白盒-gds) 安装后即可在 `JNULib` 使用，无需另装 EBeam。五个 EBeam 来源器件保留全部 Text（含 Y 分支说明文字）；原始模型文字不表示新增 JNU 仿真模型。取得白盒文件不会自动把已放置的黑盒替换为真实结构，交付前必须检查实际引用的器件。
 
@@ -159,6 +160,7 @@ New ordinary PCell instances use built-in defaults. Path to Waveguide settings a
 
 | Public PCell | Purpose |
 |---|---|
+| `Pcell_Thermo_Optic_Phase_Shifter` | Single-arm thermal phase shifter with adjustable heater and contact dimensions and Si waveguide width. |
 | `Straight_Waveguide` | Constant-width straight waveguide. |
 | `Bend_90deg` | Circular, Bezier, or Euler 90-degree bend. |
 | `S_Bend` | S-shaped connection with configurable length, offset, and width. |
@@ -173,7 +175,7 @@ The internal `Waveguide` and `Composite_Waveguide` PCells are created by the rou
 
 Spiral ports use `type1` for same-side, `type2` for opposite-side offset, and `type3` for opposite-side equal-height ports. For a single-width spiral, `gap` is edge-to-edge spacing and `pitch = width + gap`. Check local spacing separately for composite widths and taper regions. Spiral `L` is centerline length and `delta_L = L - abs(opt2.x - opt1.x)` is extra geometric length, not a propagation time.
 
-The repository includes 29 fixed blackboxes: the original 24 plus `Crossing4`, `1310_TE_Terminator`, `1550_TE_Terminator`, `1310_Ybranch`, and `1550_Ybranch`. The five fixed whitebox cells in `JNULib` use the same new names. All PCells, including `Pcell_Waveguide_Bump`, are available only in `JNULib` and are excluded from the blackbox library. Blackboxes retain rectangular footprints, PinRec ports and names, DevRec bounds, and a device-name label; they omit original source annotations and internal fabrication geometry. All fixed whitebox GDS files are installed separately from the authorized [JNU-MWP-SOI-Library](https://github.com/Jerry-behappy/JNU-MWP-SOI-Library), as described in the [README](../README.md#updates-and-whitebox-gds). The five EBeam-derived whiteboxes retain their original Text and need no EBeam installation. Original EBeam model annotations do not provide a JNU simulation model. Installing whitebox files does not automatically replace already placed blackbox instances.
+The repository includes 29 fixed blackboxes: the original 24 plus `Crossing4`, `1310_TE_Terminator`, `1550_TE_Terminator`, `1310_Ybranch`, and `1550_Ybranch`. The five fixed whitebox cells in `JNULib` use the same new names. All PCells, including `Pcell_Waveguide_Bump`, are available only in `JNULib` and are excluded from the blackbox library. Blackboxes retain rectangular footprints, PinRec ports and names, DevRec bounds, and a device-name label; the two optical switches also display M1 heaters and M2 contact paths. All fixed whitebox GDS files are installed separately from the authorized [JNU-MWP-SOI-Library](https://github.com/Jerry-behappy/JNU-MWP-SOI-Library), as described in the [README](../README.md#updates-and-whitebox-gds). The five EBeam-derived whiteboxes retain their original Text and need no EBeam installation. Original EBeam model annotations do not provide a JNU simulation model. Installing whitebox files does not automatically replace already placed blackbox instances.
 
 ### Menus and Shortcuts
 

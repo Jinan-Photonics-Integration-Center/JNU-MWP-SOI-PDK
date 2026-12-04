@@ -1,7 +1,7 @@
 # $autorun
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-11
+# 时间: 2026-12
 
 # JNULib KLayout 器件库加载器。
 # 从指定 GDS 目录加载固定版图单元（fixed_gds 器件），
@@ -40,6 +40,7 @@ from JNU_MWP_pcells import (
     PaperclipSpiralWithCompositeWaveguide,
     SBendWaveguide,
     StraightWaveguide,
+    ThermoOpticPhaseShifter,
     ArchimedeanSpiral,
     Taper,
     WaveguideBump,
@@ -116,6 +117,7 @@ class JNULib(pya.Library):
             ("Pcell_Taper", lambda: Taper(use_last_parameters=True)),
             ("Pcell_S_Bend", SBendWaveguide),
             ("Pcell_Straight_Waveguide", StraightWaveguide),
+            ("Pcell_Thermo_Optic_Phase_Shifter", ThermoOpticPhaseShifter),
             ("Pcell_Waveguide_Bump", WaveguideBump),
         ):
             ly.register_pcell(name, localize_pcell_declaration(factory()))

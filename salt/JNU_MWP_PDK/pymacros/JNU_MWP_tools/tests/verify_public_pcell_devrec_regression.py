@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-09
+# 时间: 2026-12
 
 """验证全部公开 JNU PCell 均具有可重读的 DevRec 器件识别层。"""
 
@@ -123,6 +123,7 @@ def main():
             "Pcell_Taper",
             "Pcell_S_Bend",
             "Pcell_Straight_Waveguide",
+            "Pcell_Thermo_Optic_Phase_Shifter",
             "Pcell_Waveguide_Bump",
         )
     )

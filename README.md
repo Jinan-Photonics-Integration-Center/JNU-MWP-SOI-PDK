@@ -9,7 +9,7 @@
 
 **当前版本 V1.12**
 
-暨南大学光电混合集成实验室的 KLayout 硅光 PDK，提供 `JNU_MWP_SOI_PDK` Technology、参数化 `JNULib`、固定器件 `JNULib_BlackBox`、波导工具和 DRC。顶部功能菜单显示 `JNU_MWP_SOI_PDK V1.12`。公开仓库可独立使用 9 类 PCell 与 34 个固定黑盒；34 份固定白盒 GDS 由独立器件库授权安装。
+暨南大学光电混合集成实验室的 KLayout 硅光 PDK，提供 `JNU_MWP_SOI_PDK` Technology、参数化 `JNULib`、固定器件 `JNULib_BlackBox`、波导工具和 DRC。顶部功能菜单显示 `JNU_MWP_SOI_PDK V1.12`。公开仓库可独立使用 10 类 PCell 与 34 个固定黑盒；34 份固定白盒 GDS 由独立器件库授权安装。
 
 **[技术手册 V1.10（2026-11-16）](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/releases/tag/handbook-v1.10-20261116)** · **[更新说明与日期](CHANGELOG.md)**
 

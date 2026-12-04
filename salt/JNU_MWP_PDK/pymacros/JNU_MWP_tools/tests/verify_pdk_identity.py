@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-11
+# 时间: 2026-12
 
 """隔离冷启动验证菜单版本、技术改名、旧状态迁移和黑盒独立加载。"""
 
@@ -45,7 +45,7 @@ def _probe():
     black_only = os.environ["JNU_IDENTITY_MODE"] == "black"
     assert (white is None) == black_only
     if white:
-        assert len(list(white.layout().pcell_names())) == 9
+        assert len(list(white.layout().pcell_names())) == 10
         assert TECHNOLOGY_NAME in white.description
 
     cellview = window.create_layout(TECHNOLOGY_NAME, 1)
