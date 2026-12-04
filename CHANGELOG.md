@@ -5,9 +5,27 @@
 
 # 更新说明
 
-[返回 README](README.md) · [完整提交记录](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.11/)
+[返回 README](README.md) · [完整提交记录](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.12/)
 
 按更新日期倒序排列。历史日期采用 Git 提交日期（北京时间，UTC+8），同一天的相关改动合并说明；完整提交记录可查看每一次提交的内容与时间。
+
+## 2026-12-04 · 热移相器与光开关黑盒
+
+- 998/0 黑盒主体覆盖白盒的 201/0 深刻蚀区，光开关的主体也包住 M1/M2 接触区。
+
+- 新增可调热移相器 PCell，默认加热段 100 × 3 µm，M2 接触区 15 × 10 µm，直波导宽 0.5 µm。两款光开关黑盒显示白盒的 M1 和 M2 原始接触路径。
+
+## 2026-12-02 · M1 加热电极间距
+
+- M1（11/0）同层最小边缘净距由 6 µm 提高到 8 µm，沿用 2 nm DRC 容差。
+
+## 2026-12-01 · 安装器更新检查
+
+- 公开 PDK 的本地 main 已包含远端版本时保留本地提交并结束更新检查。双方都有独有提交时，可点击“备份并同步 main”，将原提交保存在本机分支，并让安装目录恢复跟随官方 main。
+
+## 2026-11-30 · V1.12 开发分支
+
+- V1.11 通过 PR #12 合并到 `main`，开发分支和菜单版本递增至 V1.12。
 
 ## 2026-11-23 · V1.11 开发分支
 

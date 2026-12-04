@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-10
+# 时间: 2026-12
 
 """JNU 界面语言偏好及 PCell 显示文字。"""
 
@@ -139,6 +139,10 @@ PARAMETER_LABELS_ZH = {
     "Waveguide gap": "波导间隙",
     "Waveguide layer": "波导层",
     "Waveguide length": "波导长度",
+    "Heater length": "加热段长度",
+    "Heater width": "加热段宽度",
+    "M2 contact length": "M2 接触区长度",
+    "M2 contact width": "M2 接触区宽度",
     "Waveguide width": "波导宽度",
     "Width at port 1": "端口 1 宽度",
     "Width at port 2": "端口 2 宽度",

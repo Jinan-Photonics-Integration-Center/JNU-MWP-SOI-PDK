@@ -5,9 +5,27 @@
 
 # Changelog
 
-[Back to README](README.en.md) · [Full commit history](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.11/)
+[Back to README](README.en.md) · [Full commit history](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.12/)
 
 Updates are listed newest first. Historical dates follow Git commit dates in Beijing time (UTC+8). Related changes on the same day are grouped; the full commit history shows the content and timestamp of every commit.
+
+## 2026-12-04 · Thermal phase shifter and optical switch blackboxes
+
+- The 998/0 blackbox body covers the source 201/0 deep trench and encloses the M1/M2 metal on optical switches.
+
+- Add a thermal phase shifter PCell with a 100 × 3 µm heater, two 15 × 10 µm M2 contact paths and a 0.5 µm waveguide by default. Both optical switch blackboxes now include their source M1 heaters and M2 paths.
+
+## 2026-12-02 · M1 heater spacing
+
+- The minimum edge-to-edge spacing on M1 (11/0) increases from 6 µm to 8 µm with the existing 2 nm DRC tolerance.
+
+## 2026-12-01 · Installer update check
+
+- The public PDK installer keeps local commits when main already includes the remote revision. If the histories diverge, users can back up local commits to a local branch and return the installation to the official main branch for future updates.
+
+## 2026-11-30 · V1.12 development branch
+
+- V1.11 was merged into `main` in PR #12. The development branch and menu version advance to V1.12.
 
 ## 2026-11-23 · V1.11 development branch
 

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-11
+# 时间: 2026-12
 
 """验证仓库自带黑盒数据可独立加载，且没有泄露内部物理版图。"""
 
@@ -14,7 +14,7 @@ import pya
 PYMACROS = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PYMACROS))
 import JNU_MWP_blackbox as blackbox
-from JNU_MWP_tools.release.blackbox_validation import verify_port_straights
+from JNU_MWP_tools.release.blackbox_validation import OPTICAL_SWITCHES, verify_port_straights
 
 
 # 白盒里确有标注的器件；没有源标注的器件不推断偏振和比例。
@@ -63,7 +63,10 @@ def main():
                 info = layout.get_info(index)
                 shapes = list(cell.shapes(index).each())
                 if shapes:
-                    assert (info.layer, info.datatype) in {(1, 0), (1, 10), (68, 0), (10, 0), (998, 0)}
+                    allowed = {(1, 0), (1, 10), (68, 0), (10, 0), (998, 0)}
+                    if cell.name in OPTICAL_SWITCHES:
+                        allowed.update({(11, 0), (12, 0)})
+                    assert (info.layer, info.datatype) in allowed
                 if cell.name not in names:
                     assert not shapes or (info.layer, info.datatype) == (10, 0)
     assert len(names) == 34, "黑盒器件数应为 34 个：%d" % len(names)
@@ -118,7 +121,7 @@ def main():
         key = lambda t: (t.string, str(t.trans), t.size, t.halign, t.valign)
         assert Counter(map(key, labels)) == Counter(map(key, _port_annotation_texts(registered))), name
         assert Counter(map(key, labels)) == Counter(map(key, _port_annotation_texts(instance_cell))), name
-        for layer in ((1, 0), (1, 10), (68, 0), (998, 0), (10, 0)):
+        for layer in ((1, 0), (1, 10), (68, 0), (998, 0), (10, 0), (11, 0), (12, 0)):
             disk_region = pya.Region(disk.top_cell().begin_shapes_rec(disk.layer(*layer)))
             placed_region = pya.Region(instance_cell.begin_shapes_rec(target.layer(*layer)))
             assert (disk_region ^ placed_region).is_empty(), (name, layer)

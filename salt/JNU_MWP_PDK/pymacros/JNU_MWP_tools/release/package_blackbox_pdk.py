@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-11
+# 时间: 2026-12
 
 # 生成可分发的 JNU_MWP_PDK 黑盒版本。
 # 输出目录默认在桌面：JNU_MWP_PDK_blackbox_v1.1。
@@ -20,6 +20,7 @@ PDK_ROOT = Path(__file__).resolve().parents[3]
 if str(PDK_ROOT / "pymacros") not in sys.path:
     sys.path.insert(0, str(PDK_ROOT / "pymacros"))
 from JNU_MWP_tools.core.pdk_identity import TECHNOLOGY_NAME as TECH_NAME
+from JNU_MWP_tools.release.blackbox_validation import OPTICAL_SWITCHES
 DEFAULT_OUTPUT = Path.home() / "Desktop" / "JNU_MWP_PDK_blackbox_v1.1"
 
 TECH_FOLDER_NAME = "JNU_MWP_PDK"
@@ -376,7 +377,13 @@ def _draw_blackbox_cell(src_cell, src_layout, dst_layout, target_name=None):
     if devrec_bbox.empty():
         devrec_bbox = src_bbox
 
-    si_bbox = _scale_box(si_bbox, src_layout.dbu, dst_layout.dbu)
+    # 黑盒主体须包住深刻蚀区；光开关还须容纳露出的加热器和接触区。
+    enclosure = _get_layer_bbox(src_cell, src_layout, pya.LayerInfo(201, 0))
+    if dst_cell.name in OPTICAL_SWITCHES:
+        for number in (11, 12):
+            enclosure += _get_layer_bbox(src_cell, src_layout, pya.LayerInfo(number, 0))
+    enclosure = _scale_box(enclosure, src_layout.dbu, dst_layout.dbu)
+    footprint = _scale_box(si_bbox, src_layout.dbu, dst_layout.dbu) + enclosure
     devrec_bbox = _scale_box(devrec_bbox, src_layout.dbu, dst_layout.dbu)
 
     _copy_pin_layer(src_cell, dst_cell, src_layout, dst_layout)
@@ -384,9 +391,26 @@ def _draw_blackbox_cell(src_cell, src_layout, dst_layout, target_name=None):
     devrec_index = dst_layout.layer(DEVREC_LAYER)
     text_index = dst_layout.layer(TEXT_LAYER)
 
-    body = _draw_port_straights(dst_cell, si_bbox)
+    body = _draw_port_straights(dst_cell, footprint)
+    if not enclosure.empty() and (body + enclosure) != body:
+        raise ValueError("端口直段与深刻蚀或金属覆盖范围冲突：%s" % dst_cell.name)
     dst_cell.shapes(devrec_index).insert(devrec_bbox)
     _copy_port_annotations(src_cell, dst_cell, src_layout, dst_layout, body)
+    if dst_cell.name in OPTICAL_SWITCHES:
+        scale = pya.ICplxTrans(src_layout.dbu / dst_layout.dbu)
+        for number in (11, 12):
+            dst = dst_cell.shapes(dst_layout.layer(number, 0))
+            iterator = src_cell.begin_shapes_rec(src_layout.layer(number, 0))
+            while not iterator.at_end():
+                shape = iterator.shape()
+                transform = scale * iterator.itrans()
+                if shape.is_path():
+                    dst.insert(shape.path.transformed(transform))
+                elif number == 11 and (shape.is_box() or shape.is_polygon()):
+                    dst.insert(shape.polygon.transformed(transform))
+                elif not shape.is_text():
+                    raise ValueError("光开关金属层图元类型异常：%s，层 %d" % (dst_cell.name, number))
+                iterator.next()
 
     label_text = dst_cell.name + " (black box)"
     if not _insert_basic_text(dst_cell, body, dst_layout.dbu, label_text):

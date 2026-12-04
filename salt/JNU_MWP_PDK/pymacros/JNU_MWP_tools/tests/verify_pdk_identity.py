@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-11
+# 时间: 2026-12
 
 """隔离冷启动验证菜单版本、技术改名、旧状态迁移和黑盒独立加载。"""
 
@@ -32,7 +32,7 @@ def _probe():
 
     app = pya.Application.instance()
     window = app.main_window()
-    assert MENU_TITLE == "JNU_MWP_SOI_PDK V1.11"
+    assert MENU_TITLE == "JNU_MWP_SOI_PDK V1.12"
     assert pya.Technology.has_technology(TECHNOLOGY_NAME)
     assert not pya.Technology.has_technology(LEGACY_TECHNOLOGY_NAME)
     assert app.get_config("initial-technology") == TECHNOLOGY_NAME
@@ -45,7 +45,7 @@ def _probe():
     black_only = os.environ["JNU_IDENTITY_MODE"] == "black"
     assert (white is None) == black_only
     if white:
-        assert len(list(white.layout().pcell_names())) == 9
+        assert len(list(white.layout().pcell_names())) == 10
         assert TECHNOLOGY_NAME in white.description
 
     cellview = window.create_layout(TECHNOLOGY_NAME, 1)

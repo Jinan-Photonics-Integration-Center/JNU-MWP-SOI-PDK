@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-11
+# 时间: 2026-12
 
 """在临时 Git 仓库与 KLayout GUI 中验证安装、更新、保护及后台任务。"""
 
@@ -133,8 +133,45 @@ def verify_git_install():
         installer.update_public(home)
         git(checkout, "config", "user.name", "Installer Test")
         git(checkout, "config", "user.email", "installer@example.invalid")
-        git(checkout, "commit", "--allow-empty", "-m", "Unpublished change")
-        reject(lambda: installer.update_public(home), "未发布提交")
+        (checkout / "local-feature.txt").write_text("my change", encoding="utf-8")
+        git(checkout, "add", "local-feature.txt")
+        git(checkout, "commit", "-m", "Unpublished change")
+        original_head = git(checkout, "rev-parse", "HEAD")
+        assert installer.probe_main_update(home) is None
+        messages = []
+        installer.update_public(home, messages.append)
+        assert any("保留本地的 1 个提交" in message for message in messages)
+        assert git(checkout, "rev-parse", "HEAD") == original_head
+        (public / "official-feature.txt").write_text("official", encoding="utf-8")
+        git(public, "add", "official-feature.txt")
+        git(public, "commit", "-m", "New release")
+        assert installer.probe_main_update(home) is not None
+        reject(lambda: installer.update_public(home), "本地独有 1 个提交，远端独有 1 个提交")
+        assert git(checkout, "rev-parse", "HEAD") == original_head
+        try:
+            installer.update_public(home)
+        except installer.DivergedPublicMain as error:
+            recovery = error.revisions
+        else:
+            raise AssertionError("Expected explicit recovery choice")
+        backup = "jnu-backup/main-" + original_head
+        assert not git(checkout, "branch", "--list", backup)
+        collision = checkout / "official-feature.txt"
+        collision.write_text("local", encoding="utf-8")
+        with (checkout / ".git/info/exclude").open("a", encoding="utf-8") as handle:
+            handle.write("\nofficial-feature.txt\n")
+        reject(lambda: installer.update_public(home, recovery=recovery), "无法切换")
+        assert git(checkout, "rev-parse", "HEAD") == original_head
+        assert collision.read_text() == "local"
+        collision.unlink()
+        installer.update_public(home, recovery=recovery)
+        assert git(checkout, "show", backup + ":local-feature.txt") == "my change"
+        assert git(checkout, "rev-parse", "HEAD") == git(public, "rev-parse", "HEAD")
+        assert (checkout / "user-note.txt").read_text() == "preserve"
+        git(public, "commit", "--allow-empty", "-m", "Following release")
+        installer.update_public(home)
+        assert git(checkout, "rev-parse", "HEAD") == git(public, "rev-parse", "HEAD")
+        assert installer.probe_main_update(home) is None
         assert installer.probe_private_update(home) is None, "未安装白盒不提示"
         installer.install_private(home)
         private_checkout = home / "jnu_private"

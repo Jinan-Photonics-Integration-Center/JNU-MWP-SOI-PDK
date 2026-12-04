@@ -1,9 +1,15 @@
 # -*- coding: utf-8 -*-
-# 时间: 2026-11
+# 时间: 2026-12
 
 """重读生成的黑盒，阻止内部图形或额外图层进入公开器件库。"""
 
 import pya
+
+
+OPTICAL_SWITCHES = {
+    "1550_2um-width_optical_switch_v1",
+    "1550_2um-500nm-width_optical_switch_v1",
+}
 
 
 def verify_port_straights(cell, layout):
@@ -56,6 +62,13 @@ def verify_blackbox_gds(path, expected_name):
     devrec = list(top.shapes(layout.layer(68, 0)).each())
     assert len(devrec) == 1 and devrec[0].is_box(), expected_name
     allowed_layers = {(1, 0), (1, 10), (68, 0), (10, 0), (998, 0)}
+    if expected_name in OPTICAL_SWITCHES:
+        allowed_layers.update({(11, 0), (12, 0)})
+        m1 = pya.Region(top.begin_shapes_rec(layout.layer(11, 0)))
+        contacts = list(top.shapes(layout.layer(12, 0)).each())
+        assert contacts and all(s.is_path() for s in contacts), expected_name
+        m2 = pya.Region(top.begin_shapes_rec(layout.layer(12, 0)))
+        assert not m1.is_empty() and (m2 - m1).is_empty(), expected_name
     for cell in layout.each_cell():
         for index in layout.layer_indices():
             if cell.shapes(index).is_empty():
