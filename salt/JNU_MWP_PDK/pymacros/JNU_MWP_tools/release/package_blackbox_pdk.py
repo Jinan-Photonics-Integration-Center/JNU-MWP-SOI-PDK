@@ -377,7 +377,13 @@ def _draw_blackbox_cell(src_cell, src_layout, dst_layout, target_name=None):
     if devrec_bbox.empty():
         devrec_bbox = src_bbox
 
-    si_bbox = _scale_box(si_bbox, src_layout.dbu, dst_layout.dbu)
+    # 黑盒主体须包住深刻蚀区；光开关还须容纳露出的加热器和接触区。
+    enclosure = _get_layer_bbox(src_cell, src_layout, pya.LayerInfo(201, 0))
+    if dst_cell.name in OPTICAL_SWITCHES:
+        for number in (11, 12):
+            enclosure += _get_layer_bbox(src_cell, src_layout, pya.LayerInfo(number, 0))
+    enclosure = _scale_box(enclosure, src_layout.dbu, dst_layout.dbu)
+    footprint = _scale_box(si_bbox, src_layout.dbu, dst_layout.dbu) + enclosure
     devrec_bbox = _scale_box(devrec_bbox, src_layout.dbu, dst_layout.dbu)
 
     _copy_pin_layer(src_cell, dst_cell, src_layout, dst_layout)
@@ -385,7 +391,9 @@ def _draw_blackbox_cell(src_cell, src_layout, dst_layout, target_name=None):
     devrec_index = dst_layout.layer(DEVREC_LAYER)
     text_index = dst_layout.layer(TEXT_LAYER)
 
-    body = _draw_port_straights(dst_cell, si_bbox)
+    body = _draw_port_straights(dst_cell, footprint)
+    if not enclosure.empty() and (body + enclosure) != body:
+        raise ValueError("端口直段与深刻蚀或金属覆盖范围冲突：%s" % dst_cell.name)
     dst_cell.shapes(devrec_index).insert(devrec_bbox)
     _copy_port_annotations(src_cell, dst_cell, src_layout, dst_layout, body)
     if dst_cell.name in OPTICAL_SWITCHES:
