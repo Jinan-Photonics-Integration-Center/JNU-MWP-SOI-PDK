@@ -5,12 +5,13 @@
 
 # Changelog
 
-[Back to README](README.en.md) · [Full commit history](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.13/)
+[Back to README](README.en.md) · [Full commit history](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.14/)
 
 Updates are listed newest first. Historical dates follow Git commit dates in Beijing time (UTC+8). Related changes on the same day are grouped; the full commit history shows the content and timestamp of every commit.
 
 ## 2026-12-07 · Optical switch with 500 nm arms
 
+- V1.13 was merged into `main` in PR #15. The development branch and menu version advance to V1.14.
 - `1550_500nm-width_optical_switch_v1` — Added the switch and its blackbox. Each 210 µm center section contains a 170 µm straight waveguide with a width of 2 µm. A 20 µm linear taper at each end connects to a 500 nm S-bend. The heater straights and both deep trenches are each 100 µm longer.
 
 ## 2026-12-04 · Thermal phase shifter and optical switch blackboxes

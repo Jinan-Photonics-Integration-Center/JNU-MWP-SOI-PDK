@@ -5,12 +5,13 @@
 
 # 更新说明
 
-[返回 README](README.md) · [完整提交记录](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.13/)
+[返回 README](README.md) · [完整提交记录](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.14/)
 
 按更新日期倒序排列。历史日期采用 Git 提交日期（北京时间，UTC+8），同一天的相关改动合并说明；完整提交记录可查看每一次提交的内容与时间。
 
 ## 2026-12-07 · 500 nm 干涉臂光开关
 
+- V1.13 通过 PR #15 合入 `main`，开发分支和菜单版本递增至 V1.14。
 - `1550_500nm-width_optical_switch_v1` — 新增固定器件及其黑盒。每条干涉臂的 210 µm 中央段包含 170 µm 的 2 µm 宽波导，两端各通过 20 µm 线性 taper 连接 500 nm S 弯。加热器直段和两处深刻蚀区各延长 100 µm。
 
 ## 2026-12-04 · 热移相器与光开关黑盒
