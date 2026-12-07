@@ -9,6 +9,10 @@
 
 Updates are listed newest first. Historical dates follow Git commit dates in Beijing time (UTC+8). Related changes on the same day are grouped; the full commit history shows the content and timestamp of every commit.
 
+## 2026-12-07 · Optical switch with 500 nm arms
+
+- `1550_500nm-width_optical_switch_v1` — Added a fixed switch and its blackbox. Each of the four arm-facing MMI ports has a 5 µm straight section and a 10 µm linear taper to the 500 nm arm.
+
 ## 2026-12-04 · Thermal phase shifter and optical switch blackboxes
 
 - V1.12 was merged into `main` in PR #14. The development branch and menu version advance to V1.13.

@@ -9,7 +9,7 @@
 
 **当前版本 V1.13**
 
-暨南大学光电混合集成实验室的 KLayout 硅光 PDK，提供 `JNU_MWP_SOI_PDK` Technology、参数化 `JNULib`、固定器件 `JNULib_BlackBox`、波导工具和 DRC。顶部功能菜单显示 `JNU_MWP_SOI_PDK V1.13`。公开仓库可独立使用 10 类 PCell 与 34 个固定黑盒；34 份固定白盒 GDS 由独立器件库授权安装。
+暨南大学光电混合集成实验室的 KLayout 硅光 PDK，提供 `JNU_MWP_SOI_PDK` Technology、参数化 `JNULib`、固定器件 `JNULib_BlackBox`、波导工具和 DRC。顶部功能菜单显示 `JNU_MWP_SOI_PDK V1.13`。公开仓库可独立使用 10 类 PCell 与 35 个固定黑盒；35 份固定白盒 GDS 由独立器件库授权安装。
 
 **[技术手册 V1.10（2026-11-16）](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/releases/tag/handbook-v1.10-20261116)** · **[更新说明与日期](CHANGELOG.md)**
 
@@ -42,7 +42,7 @@
 ### 更新、语言与白盒
 
 - `main` 安装版每次启动会后台检查 GitHub 更新；发现新版可点击弹窗中的“立即更新”，也可使用 **JNU_MWP_SOI_PDK V1.13 → Check for PDK Updates**。开发分支不自动提示更新；完成更新后重启 KLayout。
-- 获授权后使用 **JNU_MWP_SOI_PDK V1.13 → Install / Update Whitebox Library**，从独立 [JNU-MWP-SOI-Library](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-Library) 安装 34 份固定白盒；公开 PDK 仓库不包含白盒 GDS。
+- 获授权后使用 **JNU_MWP_SOI_PDK V1.13 → Install / Update Whitebox Library**，从独立 [JNU-MWP-SOI-Library](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-Library) 安装 35 份固定白盒；公开 PDK 仓库不包含白盒 GDS。
 
 ## 功能与使用说明
 

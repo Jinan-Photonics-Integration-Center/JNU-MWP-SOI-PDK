@@ -9,7 +9,7 @@
 
 **Current version V1.13**
 
-A KLayout silicon photonics PDK from Jinan University's Optoelectronic Hybrid Integration Laboratory. It provides the `JNU_MWP_SOI_PDK` technology, parametric `JNULib`, fixed-device `JNULib_BlackBox`, waveguide tools, and DRC. The top-level menu shows `JNU_MWP_SOI_PDK V1.13`. The public repository works independently with ten PCell types and 34 fixed blackboxes; 34 fixed whitebox GDS files are available through a separately authorized library.
+A KLayout silicon photonics PDK from Jinan University's Optoelectronic Hybrid Integration Laboratory. It provides the `JNU_MWP_SOI_PDK` technology, parametric `JNULib`, fixed-device `JNULib_BlackBox`, waveguide tools, and DRC. The top-level menu shows `JNU_MWP_SOI_PDK V1.13`. The public repository works independently with ten PCell types and 35 fixed blackboxes; 35 fixed whitebox GDS files are available through a separately authorized library.
 
 **[Technical handbook V1.10 (Chinese, 2026-11-16)](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/releases/tag/handbook-v1.10-20261116)** · **[Changelog and update dates](CHANGELOG.en.md)**
 
@@ -42,7 +42,7 @@ Copy these prompts into an AI agent **that can access local files and run comman
 ### Updates, language, and whiteboxes
 
 - A `main` installation checks GitHub for updates at startup. Click **Update now** in the prompt or use **JNU_MWP_SOI_PDK V1.13 → Check for PDK Updates**. Development branches do not show automatic update prompts. Restart KLayout after updating.
-- Authorized users can choose **JNU_MWP_SOI_PDK V1.13 → Install / Update Whitebox Library** to install 34 fixed whiteboxes from the separate [JNU-MWP-SOI-Library](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-Library). This public PDK repository contains no whitebox GDS.
+- Authorized users can choose **JNU_MWP_SOI_PDK V1.13 → Install / Update Whitebox Library** to install 35 fixed whiteboxes from the separate [JNU-MWP-SOI-Library](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-Library). This public PDK repository contains no whitebox GDS.
 
 ## Features and user guide
 

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-11
+# 时间: 2026-12
 
 """从独立 Library 仓库的全部固定白盒 GDS 同步公开黑盒。"""
 
@@ -24,7 +24,7 @@ from JNU_MWP_tools.release.package_blackbox_pdk import LIBRARY_DBU, _draw_blackb
 
 # 规范白盒已统一文件名与顶层名称；旧 EBeam 名称只由运行时加载器兼容。
 SOURCE_NAMES = {name: name for name in PUBLIC_EBEAM_CELL_NAMES}
-MINIMUM_FIXED_COUNT = 34
+MINIMUM_FIXED_COUNT = 35
 REQUIRED_SOURCE_NAMES = {*SOURCE_NAMES, "1550_1x8_MMI", "1550_1x10_MMI"}
 
 

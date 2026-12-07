@@ -7,6 +7,7 @@ import pya
 
 
 OPTICAL_SWITCHES = {
+    "1550_500nm-width_optical_switch_v1",
     "1550_2um-width_optical_switch_v1",
     "1550_2um-500nm-width_optical_switch_v1",
 }

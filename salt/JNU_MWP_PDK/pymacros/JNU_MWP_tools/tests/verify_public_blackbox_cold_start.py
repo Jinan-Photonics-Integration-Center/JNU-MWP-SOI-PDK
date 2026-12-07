@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-11
+# 时间: 2026-12
 
 """仅安装黑盒交付包时，核验五个新增固定 cell 的冷启动可用性。"""
 
@@ -26,7 +26,7 @@ def _probe():
     for old_name in ("ebeam_crossing4", "ebeam_terminator_te1310",
                      "ebeam_terminator_te1550", "ebeam_y_1310", "ebeam_y_1550"):
         assert black.layout().cell(old_name) is None
-    assert len(list(black.layout().each_top_cell())) == 34
+    assert len(list(black.layout().each_top_cell())) == 35
     assert black.layout().cell("Pcell_Waveguide_Bump") is None
     for name in names:
         layout = pya.Layout()
