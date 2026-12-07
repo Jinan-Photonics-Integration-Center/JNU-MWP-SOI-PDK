@@ -11,7 +11,7 @@ Updates are listed newest first. Historical dates follow Git commit dates in Bei
 
 ## 2026-12-07 · Optical switch with 500 nm arms
 
-- `1550_500nm-width_optical_switch_v1` — Added a fixed switch and its blackbox. Each of the four arm-facing MMI ports has a 5 µm straight section and a 10 µm linear taper to the 500 nm arm.
+- `1550_500nm-width_optical_switch_v1` — Added a fixed switch and its blackbox. Each of the four arm-facing MMI ports has a 5 µm straight section and a 10 µm linear taper to the 500 nm arm. Both central arm straights now measure 210 µm. The heaters and both deep trenches are each 100 µm longer, with the original S-bend profiles preserved.
 
 ## 2026-12-04 · Thermal phase shifter and optical switch blackboxes
 
