@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-11
+# 时间: 2026-12
 
 """统一界面名称、版本及技术注册，并迁移旧技术选择。"""
 
@@ -11,7 +11,7 @@ import pya
 
 TECHNOLOGY_NAME = "JNU_MWP_SOI_PDK"
 LEGACY_TECHNOLOGY_NAME = "JNU_MWP_PDK"
-PDK_VERSION = "V1.12"
+PDK_VERSION = "V1.13"
 MENU_TITLE = "%s %s" % (TECHNOLOGY_NAME, PDK_VERSION)
 PDK_ROOT = Path(__file__).resolve().parents[3]
 TECHNOLOGY_FILE = "JNU_MWP_PDK.lyt"
