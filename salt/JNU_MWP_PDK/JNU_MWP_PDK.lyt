@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- V1.13 checks this filename after pulling main. Startup loads the full technology at the clone root. -->
+<technology>
+ <name>JNU_MWP_SOI_PDK</name>
+ <dbu>0.001</dbu>
+</technology>

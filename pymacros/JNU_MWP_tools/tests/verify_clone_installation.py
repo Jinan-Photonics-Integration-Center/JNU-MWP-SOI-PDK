@@ -179,12 +179,21 @@ def main():
             "</key-bindings></config>", encoding="utf-8",
         )
         probe_report = home / "probe.json"
+        # 模拟 V1.13 菜单快进完成的状态：联接仍指向旧包，技术文件必须能被找到。
+        legacy_package = args.repo.resolve() / "salt/JNU_MWP_PDK"
+        assert (legacy_package / "JNU_MWP_PDK.lyt").is_file()
+        assert target.resolve() == args.repo.resolve()
+        target.rmdir()
+        run(["powershell", "-NoProfile", "-Command",
+             "New-Item -ItemType Junction -Path $env:JNU_CHECK_LINK -Target $env:JNU_CHECK_PACKAGE"],
+            environment=dict(env, JNU_CHECK_LINK=str(target), JNU_CHECK_PACKAGE=str(legacy_package)))
         for startup_index in range(2):
             probe_report.unlink(missing_ok=True)
             startup_env = env.copy()
             startup_env["JNU_EXPECT_ZH"] = "1" if startup_index else "0"
             run([str(args.klayout), "-z", "-e", "-rr", str(Path(__file__).resolve())], environment=startup_env)
             assert probe_report.is_file(), "第 %d 次冷启动未完成，不能用退出码替代验收" % (startup_index + 1)
+            assert target.resolve() == args.repo.resolve(), "旧安装联接没有迁移到包根目录"
         config_text = (home / "klayoutrc").read_text(encoding="utf-8")
         assert (home / ".jnu_mwp_pdk_shortcuts_v2").is_file(), "旧版空绑定迁移标记未保存"
         for menu_path, shortcut in (
