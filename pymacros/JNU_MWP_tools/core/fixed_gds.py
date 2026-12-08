@@ -50,6 +50,9 @@ def fixed_gds_directory(pymacros):
     bundled = Path(pymacros) / "JNU_MWP_gds"
     if _contains_gds(bundled):
         return str(bundled)
+    legacy = Path(pymacros).resolve().parent / "salt/JNU_MWP_PDK/pymacros/JNU_MWP_gds"
+    if _contains_gds(legacy):
+        return str(legacy)
     private = home / "jnu_private" / "JNU_MWP_gds"
     if _contains_gds(private):
         return str(private)

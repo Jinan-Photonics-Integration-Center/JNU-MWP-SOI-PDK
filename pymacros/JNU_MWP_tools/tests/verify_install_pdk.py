@@ -48,9 +48,9 @@ def seed(path, private=False):
     git(path, "init", "-b", "main")
     git(path, "config", "user.name", "Installer Test")
     git(path, "config", "user.email", "installer@example.invalid")
-    relative = Path("JNU_MWP_gds/test.gds") if private else installer.PDK_RELATIVE / "JNU_MWP_PDK.lyt"
+    relative = Path("JNU_MWP_gds/test.gds" if private else "JNU_MWP_PDK.lyt")
     target = path / relative
-    target.parent.mkdir(parents=True)
+    target.parent.mkdir(parents=True, exist_ok=True)
     if private:
         layout = pya.Layout()
         layout.create_cell("TEST")
@@ -60,19 +60,19 @@ def seed(path, private=False):
         layout.write(str(target.with_name("ebeam_crossing4.gds")))
     else:
         target.write_text("<technology><name>JNU_MWP_SOI_PDK</name></technology>", encoding="utf-8")
-        public_gds = path / installer.PDK_RELATIVE / "pymacros/JNU_MWP_gds"
+        public_gds = path / "pymacros/JNU_MWP_gds"
         public_gds.mkdir(parents=True)
         (public_gds / "NOTICE.md").write_text("library fixture", encoding="utf-8")
         (path / ".gitignore").write_text(
-            "salt/JNU_MWP_PDK/pymacros/JNU_MWP_gds/*.gds\n"
-            "salt/JNU_MWP_PDK/pymacros/JNU_MWP_gds/.jnu_private_gds_sync.json\n",
+            "pymacros/JNU_MWP_gds/*.gds\n"
+            "pymacros/JNU_MWP_gds/.jnu_private_gds_sync.json\n",
             encoding="utf-8")
     git(path, "add", ".")
     git(path, "commit", "-m", "Initial fixture")
 
 
 def verify_git_install():
-    root = PYMACROS.parents[2]
+    root = PYMACROS.parent
     macro = root / "Install_JNU_PDK.lym"
     if macro.exists():
         assert ET.parse(macro).findtext("text") == SOURCE.read_text(encoding="utf-8")
@@ -88,7 +88,7 @@ def verify_git_install():
         installer.install_public(home)
         checkout = home / "jnu_repositories/JNU-MWP-SOI-PDK"
         linked = home / "salt/JNU_MWP_PDK"
-        assert linked.resolve() == checkout / installer.PDK_RELATIVE
+        assert linked.resolve() == checkout
         installer.install_public(home)
         assert installer.probe_main_update(home) is None
         assert installer._repo_identity('https://github.com/Jerry-behappy/JNU-MWP-SOI-PDK.git') == installer._repo_identity('https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK.git')
@@ -177,9 +177,9 @@ def verify_git_install():
         private_checkout = home / "jnu_private"
         assert installer.probe_private_update(home) is None, "白盒已是最新版本"
         assert (home / "jnu_private/JNU_MWP_gds/test.gds").is_file()
-        assert (checkout / installer.PDK_RELATIVE /
+        assert (checkout /
                 "pymacros/JNU_MWP_gds/ebeam_crossing4.gds").is_file()
-        synced = checkout / installer.PDK_RELATIVE / "pymacros/JNU_MWP_gds/test.gds"
+        synced = checkout / "pymacros/JNU_MWP_gds/test.gds"
         assert synced.is_file()
         assert synced.read_bytes() == (home / "jnu_private/JNU_MWP_gds/test.gds").read_bytes()
         installer.install_private(home)

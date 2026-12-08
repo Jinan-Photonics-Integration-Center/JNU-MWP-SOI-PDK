@@ -26,6 +26,8 @@ Install KLayout and [Git](https://git-scm.com/downloads) first.
 
 The macro reads KLayout's actual user directory, clones the default branch, and creates a directory junction; KLayout and the source clone may reside on different drives. You can also use the AI installation prompt below.
 
+If you clone directly into `salt/JNU-MWP-SOI-PDK` under your KLayout user directory, restart KLayout to load the package. If the technology or menu disappears after updating an older installation, run `.\Install_Cloned_PDK.ps1 -KLayoutHome "your KLayout user directory"` from the clone root to repair the junction, then restart.
+
 ### Install or update with an AI agent
 
 Copy these prompts into an AI agent **that can access local files and run commands**. It should inspect the current installation and preserve other PDKs, private GDS, and local changes.

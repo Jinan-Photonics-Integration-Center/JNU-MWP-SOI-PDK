@@ -10,10 +10,10 @@ description: Use when developing, verifying, or packaging the JNU_MWP_PDK KLayou
 ## Project Roots
 
 - Workspace: `C:\Users\zjy\KLayout`
-- PDK: `C:\Users\zjy\KLayout\salt\JNU_MWP_PDK`
-- Canonical skill: `C:\Users\zjy\KLayout\salt\JNU_MWP_PDK\pymacros\JNU_MWP_skill\jnu-mwp-pdk`
+- PDK: `C:\Users\zjy\KLayout\salt\JNU-MWP-SOI-PDK`
+- Canonical skill: `C:\Users\zjy\KLayout\salt\JNU-MWP-SOI-PDK\pymacros\JNU_MWP_skill\jnu-mwp-pdk`
 - Fixed GDS source repository: `C:\Users\zjy\KLayout\_github_publish\JNU-MWP-SOI-Library\JNU_MWP_gds` (or an authorized checkout)
-- Installed whitebox directory: `C:\Users\zjy\KLayout\salt\JNU_MWP_PDK\pymacros\JNU_MWP_gds`
+- Installed whitebox directory: `C:\Users\zjy\KLayout\salt\JNU-MWP-SOI-PDK\pymacros\JNU_MWP_gds`
 - Blackbox output: `C:\Users\zjy\Desktop\JNU_MWP_PDK_blackbox_v1.1`
 
 ## Core Rules
@@ -65,7 +65,7 @@ description: Use when developing, verifying, or packaging the JNU_MWP_PDK KLayou
 - Technology 注册名为 `JNU_MWP_SOI_PDK`，顶部菜单显示 `JNU_MWP_SOI_PDK V<版本号>`（当前 V1.14）；名称与版本统一维护在 `core/pdk_identity.py`。启动与菜单重载自动迁移旧 `JNU_MWP_PDK` 技术、默认选择、最近文件技术字段和原 JNU 桥接库关联。菜单内部路径与 Action ID 保持稳定，保留已有快捷键。Salt 包、安装目录、`.lyt` 文件名、canonical skill 路径和黑盒输出目录继续使用工程名 `JNU_MWP_PDK`；不得据此重命名 `JNULib` 或 `JNULib_BlackBox`。
 - 功能子菜单与动作标题统一同行显示“中文 / English”，不通过 Language 子菜单切换；重载旧菜单时移除旧语言入口，保持稳定 Action ID、内部菜单路径及用户快捷键。菜单双语显示不要求同时改写参数对话框原有的语言行为。
 - `JNULib` 与 `JNULib_BlackBox` 的说明栏版本从 `core/pdk_identity.py` 的 `PDK_VERSION` 读取，随 SOI PDK 菜单版本同步；库注册名保持稳定。
-- 当前安装仅使用 `salt/JNU_MWP_PDK/JNU_MWP_PDK.lyt`，仓库根目录不再维护 `tech/` 副本；技术及图层由包内启动宏注册。该配置必须保持可搬运：`base-path` 与 `original-base-path` 为空，`layer-properties_file` 为同目录相对路径 `layers.lyp`。运行时代码只可由 `__file__` 推导安装位置，禁止写入 `C:/Users/zjy/...` 等作者机器绝对路径；备用黑盒打包工具生成的 `.lyt` 同样遵守此规则。
+- 当前安装仅使用 `JNU_MWP_PDK.lyt`，仓库根目录不再维护 `tech/` 副本；技术及图层由包内启动宏注册。该配置必须保持可搬运：`base-path` 与 `original-base-path` 为空，`layer-properties_file` 为同目录相对路径 `layers.lyp`。运行时代码只可由 `__file__` 推导安装位置，禁止写入 `C:/Users/zjy/...` 等作者机器绝对路径；备用黑盒打包工具生成的 `.lyt` 同样遵守此规则。
 - `pymacros/README.md` 先完整写完中文，再完整写英文；不要交错排列双语段落。
 - 只有执行 `package_blackbox_pdk.py` 打包黑盒器件库时，才同步修改 `pymacros/README.md` 和 PDK 使用说明文档；普通代码开发、PCell/菜单/图层修改、规则更新、维护性脚本和单独文档请求都不得改写这两类文档。
 - 涉及较为重要的 PDK 开发规则的更新或增加，才修改本 skill 的 `SKILL.md` 与 `references/`；个别 PCell 参数微调、单次回归脚本、一次性维护工具或与 PDK 主线无关的临时修缮，不进入 skill，避免噪声污染共享规范源。
@@ -82,7 +82,7 @@ KLayout 启动时独立检查已安装白盒的更新；无白盒安装、无有
 
 推荐用户运行根目录 `Install_JNU_PDK.lym`：从运行中的 KLayout 读取 `application_data_path()`，无需用户寻找程序或配置目录。唯一逻辑源为 `actions/install_pdk.py`，修改后运行 `tools/build_install_macro.py` 生成独立宏并核验 XML 内源码一致。Git 克隆、更新和认证在后台线程执行，Qt 更新仅通过主线程 timer；仅快进无本地超前提交且已跟踪文件无修改的 main，保留无冲突的未跟踪文件，冲突时停止并保留本地文件。菜单提供 `Check for PDK Updates` 与 `Install / Update Whitebox Library`，独立 Library 只克隆到用户目录 `jnu_private`，不接收或保存凭据。安装回归使用临时 Git 仓库和隔离 KLayout GUI，不操作用户实际安装。
 
-当前用户安装仅支持 Git 克隆及目录联接：仓库根 `Install_Cloned_PDK.ps1` 将克隆内 `salt/JNU_MWP_PDK` 联接到 KLayout 的 salt 目录，不覆盖已有安装，不配置在线索引。更新使用 `git pull --ff-only origin main` 后重启。私有 GDS 单独授权并保留独立目录读取兼容；离线实验室和黑盒构建工具仅作为维护者备用工具，不作为当前用户安装流程。
+本机 SOI 仓库根目录即 KLayout 包根目录。`salt/JNU-MWP-SOI-PDK` 由 KLayout 直接加载；克隆在其他位置时，`Install_Cloned_PDK.ps1` 将包根目录联接到用户的 salt 目录，不覆盖已有安装，不配置在线索引。更新使用 `git pull --ff-only origin main` 后重启。私有 GDS 单独授权并保留独立目录读取兼容；离线实验室和黑盒构建工具仅作为维护者备用工具，不作为当前用户安装流程。
 
 资源管理器中 salt 包目录带箭头时，先用 `Get-Item -Force | Select-Object FullName,LinkType,Target` 确认链接类型和目标。Git 安装使用 Windows 目录联接（Junction），KLayout 通过 salt 入口直接读取源码目录，并非 `.lnk` 快捷方式或额外副本。正常联接无需改成实体目录；移动源码会使入口失效，入口内的文件修改和删除会作用于目标源码。维护本机开发分支时遵循下方分支约定，不把面向普通安装的 main 更新命令套用到当前开发分支。
 

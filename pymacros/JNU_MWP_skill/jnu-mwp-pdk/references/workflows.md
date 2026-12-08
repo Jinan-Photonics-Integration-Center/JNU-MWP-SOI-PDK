@@ -93,7 +93,7 @@
 ### Git Clone Installation
 
 - 默认使用 Git 克隆源码，仓库根的 `Install_Cloned_PDK.ps1` 创建用户 KLayout `salt/JNU_MWP_PDK` 到克隆目录内相应源码的目录联接；不得静默覆盖已有安装或用户私有 GDS。
-- 目录上的箭头可能是 Junction 的显示标记；用 `Get-Item -Force` 的 `LinkType`、`Target` 判断，不据图标判定为 `.lnk`。本机 SOI 的 `C:\Users\zjy\KLayout\salt\JNU_MWP_PDK` 指向 `C:\Users\zjy\KLayout\JNU-MWP-SOI-PDK\salt\JNU_MWP_PDK`；这两个入口访问同一份文件，不另建副本。排查其他 PDK 时单独读取其目标，不套用 SOI 路径。
+- 目录上的箭头可能是 Junction 的显示标记；用 `Get-Item -Force` 的 `LinkType`、`Target` 判断，不据图标判定为 `.lnk`。本机 SOI 的 `C:\Users\zjy\KLayout\salt\JNU-MWP-SOI-PDK` 指向 `C:\Users\zjy\KLayout\salt\JNU-MWP-SOI-PDK\salt\JNU_MWP_PDK`；这两个入口访问同一份文件，不另建副本。排查其他 PDK 时单独读取其目标，不套用 SOI 路径。
 - 无需复制 `tech/`；遇到旧技术副本或独立 loader，先由用户备份到 KLayout 外再安装。仓库应位于 salt 扫描目录之外。
 - 更新在克隆的 main 上执行 `git pull --ff-only origin main`，然后重启；不自动注册在线安装索引，也不重新生成重复运行时代码树。
 - 维护者本机的 canonical 开发目录不因安装文档变更而自动迁移。私有 GDS、其他 PDK 与 GitHub 可见性保持独立管理。

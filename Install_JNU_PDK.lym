@@ -33,7 +33,14 @@ import threading
 
 PUBLIC_URL = "https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK.git"
 PRIVATE_URL = "https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-Library.git"
-PDK_RELATIVE = Path("salt/JNU_MWP_PDK")
+LEGACY_PACKAGE = Path("salt/JNU_MWP_PDK")
+
+
+def _package_root(repository):
+    if (repository / "JNU_MWP_PDK.lyt").is_file():
+        return repository
+    return repository / LEGACY_PACKAGE
+
 PRIVATE_SYNC_MANIFEST = ".jnu_private_gds_sync.json"
 
 
@@ -56,7 +63,10 @@ def _sync_private_gds(home, repository, notify=lambda _message: None):
     if checkout_dir is None:
         notify("尚未安装公开 PDK，授权 GDS 已保留在 jnu_private。")
         return 0
-    destination_dir = checkout_dir / PDK_RELATIVE / "pymacros" / "JNU_MWP_gds"
+    destination_dir = _package_root(checkout_dir) / "pymacros" / "JNU_MWP_gds"
+    legacy_dir = checkout_dir / LEGACY_PACKAGE / "pymacros" / "JNU_MWP_gds"
+    if not any(destination_dir.glob("*.gds")) and any(legacy_dir.glob("*.gds")):
+        destination_dir = legacy_dir
     if not destination_dir.is_dir():
         notify("请先更新公开 PDK；授权 GDS 已保留在 jnu_private。")
         return 0
@@ -243,11 +253,16 @@ def checkout(git, directory, url, notify, recovery=None):
 def _existing_public_checkout(home):
     target = Path(home) / "salt" / "JNU_MWP_PDK"
     if not os.path.lexists(target):
+        repository = target.parent / "JNU-MWP-SOI-PDK"
+        if (repository / ".git").exists() and (repository / "JNU_MWP_PDK.lyt").is_file():
+            return repository
         return None
     resolved = target.resolve()
-    repository = resolved.parent.parent
-    if (repository / ".git").exists() and resolved == repository / PDK_RELATIVE:
-        return repository
+    for repository in (resolved, resolved.parent.parent):
+        if (repository / ".git").exists() and resolved in (
+            _package_root(repository), repository / LEGACY_PACKAGE
+        ):
+            return repository
     raise RuntimeError(
         "检测到旧版手动安装，已保留：%s\n"
         "请关闭 KLayout，将此目录及旧 tech/JNU_MWP_PDK 备份到配置目录外，"
@@ -329,6 +344,18 @@ def _link_directory(source, target):
     if os.path.lexists(target):
         if target.resolve() == source:
             return
+        if (source / ".git").exists() and target.resolve() == source / LEGACY_PACKAGE:
+            if os.name == "nt":
+                _run(["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy",
+                      "Bypass", "-File", source / "Install_Cloned_PDK.ps1",
+                      "-KLayoutHome", target.parent.parent])
+            elif target.is_symlink():
+                with tempfile.TemporaryDirectory(dir=target.parent) as temporary:
+                    replacement = Path(temporary) / "package"
+                    replacement.symlink_to(source, target_is_directory=True)
+                    os.replace(replacement, target)
+            if target.resolve() == source:
+                return
         raise RuntimeError("安装目标已存在，原文件保留：%s" % target)
     target.parent.mkdir(parents=True, exist_ok=True)
     if os.name == "nt":
@@ -358,10 +385,11 @@ def install_public(home, notify=lambda _message: None, recovery=None):
     if repository is None:
         repository = home / "jnu_repositories" / "JNU-MWP-SOI-PDK"
     repository = checkout(find_git(), repository, PUBLIC_URL, notify, recovery)
-    source = repository / PDK_RELATIVE
+    source = _package_root(repository)
     if not (source / "JNU_MWP_PDK.lyt").is_file():
         raise RuntimeError("克隆中缺少 JNU_MWP_PDK.lyt，未建立安装联接。")
-    _link_directory(source, home / "salt" / "JNU_MWP_PDK")
+    if repository != home / "salt" / "JNU-MWP-SOI-PDK":
+        _link_directory(source, home / "salt" / "JNU_MWP_PDK")
     private_dir = home / "jnu_private"
     if (private_dir / "JNU_MWP_gds").is_dir():
         _sync_private_gds(home, private_dir, notify)

@@ -147,7 +147,7 @@ def main():
         assert "CLONE_INSTALLED" in run(command)
         assert "ALREADY_LINKED" in run(command)
         target = home / "salt" / "JNU_MWP_PDK"
-        assert target.resolve() == (args.repo / "salt" / "JNU_MWP_PDK").resolve()
+        assert target.resolve() == args.repo.resolve()
         # 显式路径优先于环境变量；默认目录从用户配置文件路径推导，不固定盘符。
         explicit = Path(directory) / "explicit user home"
         assert "CLONE_INSTALLED" in run(command + ["-KLayoutHome", str(explicit)])

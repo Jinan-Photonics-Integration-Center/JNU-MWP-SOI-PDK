@@ -10,7 +10,7 @@ from pathlib import Path
 import sys
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "salt/JNU_MWP_PDK/pymacros"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pymacros"))
 from JNU_MWP_tools.core.layout_api import API_VERSION, Layout, catalog
 
 

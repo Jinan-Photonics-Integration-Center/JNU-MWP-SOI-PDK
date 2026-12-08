@@ -95,7 +95,7 @@ def _copy_required_files(package_root):
 
     for filename in ("__init__.py", "JNU_MWP_PDK.lyt", "layers.lyp"):
         shutil.copy2(str(PDK_ROOT / filename), str(package_root / filename))
-    shutil.copy2(str(PDK_ROOT.parents[1] / "LICENSE.md"), str(package_root / "LICENSE.md"))
+    shutil.copy2(str(PDK_ROOT / "LICENSE.md"), str(package_root / "LICENSE.md"))
 
     for dirname in ("drc", "d25", "lvs", "macros", "xsect"):
         src = PDK_ROOT / dirname

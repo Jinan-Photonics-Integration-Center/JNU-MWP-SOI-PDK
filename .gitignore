@@ -1,7 +1,10 @@
 # 所有固定白盒 GDS 只存放在独立器件库，不推送到公开 PDK 仓库。
-/salt/JNU_MWP_PDK/pymacros/JNU_MWP_gds/*
-!/salt/JNU_MWP_PDK/pymacros/JNU_MWP_gds/LICENSE.md
-!/salt/JNU_MWP_PDK/pymacros/JNU_MWP_gds/NOTICE.md
+/pymacros/JNU_MWP_gds/*
+!/pymacros/JNU_MWP_gds/LICENSE.md
+!/pymacros/JNU_MWP_gds/NOTICE.md
+# 旧克隆升级后可能仍在原目录保留本机的授权器件。
+/salt/JNU_MWP_PDK/pymacros/JNU_MWP_gds/
+/salt/JNU_MWP_PDK/pymacros/JNU_MWP_skill/klayout-sip-skill/
 
 # 完整实验室交付物含私有白盒 GDS，不进入公开仓库。
 JNU_MWP_PDK_lab_package*/
@@ -14,7 +17,7 @@ jnu_private/
 /packages/
 
 # 本机维护的 KLayout 版图操作 skill 不纳入 PDK 源码仓库。
-salt/JNU_MWP_PDK/pymacros/JNU_MWP_skill/klayout-sip-skill/
+pymacros/JNU_MWP_skill/klayout-sip-skill/
 
 # KLayout 和 Python 运行时生成文件不纳入版本控制。
 klayoutrc*

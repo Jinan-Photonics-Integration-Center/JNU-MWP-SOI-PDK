@@ -1,10 +1,10 @@
 ﻿# 创建者: Junyi Zhang
-# 时间: 2026-09
+# 时间: 2026-12
 # 将克隆目录联接到 KLayout；不复制源码，不覆盖现有安装或用户器件。
 [CmdletBinding(SupportsShouldProcess = $true)]
 param([string]$KLayoutHome)
 $ErrorActionPreference = 'Stop'
-$source = Join-Path $PSScriptRoot 'salt\JNU_MWP_PDK'
+$source = $PSScriptRoot
 if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot '.git')) -or
     -not (Test-Path -LiteralPath (Join-Path $source 'JNU_MWP_PDK.lyt'))) {
     throw 'Run this script from a Git clone of JNU-MWP-SOI-PDK.'
@@ -30,6 +30,11 @@ Write-Output 'This does not change the user directory used by KLayout.'
 Write-Output 'Check it in the KLayout Python console: print(pya.Application.instance().application_data_path())'
 $salt = Join-Path $homePath 'salt'
 $target = Join-Path $salt 'JNU_MWP_PDK'
+$direct = Join-Path $salt 'JNU-MWP-SOI-PDK'
+if ($PSScriptRoot -eq $direct) {
+    Write-Output "ALREADY_INSTALLED: $direct"
+    return
+}
 if ($source.StartsWith($salt.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) {
     throw 'Keep the Git clone outside the KLayout salt directory to avoid duplicate loading.'
 }
@@ -44,6 +49,23 @@ if ($existing) {
     if ($existing.LinkType -eq 'Junction' -and $destinations.Count -eq 1 -and
         [IO.Path]::GetFullPath($destinations[0]).TrimEnd('\') -eq $source.TrimEnd('\')) {
         Write-Output "ALREADY_LINKED: $target -> $source"
+        return
+    }
+    $legacySource = Join-Path $source 'salt\JNU_MWP_PDK'
+    if ($existing.LinkType -eq 'Junction' -and $destinations.Count -eq 1 -and
+        [IO.Path]::GetFullPath($destinations[0]).TrimEnd('\') -eq $legacySource) {
+        if ($PSCmdlet.ShouldProcess($target, "Update old package junction to $source")) {
+            $backupLink = Join-Path $homePath ('.jnu-old-link-' + [guid]::NewGuid())
+            [IO.Directory]::Move($target, $backupLink)
+            try {
+                New-Item -ItemType Junction -Path $target -Target $source | Out-Null
+            } catch {
+                [IO.Directory]::Move($backupLink, $target)
+                throw
+            }
+            [IO.Directory]::Delete($backupLink)
+            Write-Output "CLONE_INSTALLED: $target -> $source"
+        }
         return
     }
     throw "Existing installation preserved: $target. Back it up outside KLayout; this installer never replaces existing data."
