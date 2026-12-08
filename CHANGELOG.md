@@ -5,12 +5,13 @@
 
 # 更新说明
 
-[返回 README](README.md) · [完整提交记录](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.14/)
+[返回 README](README.md) · [完整提交记录](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.15/)
 
 按更新日期倒序排列。历史日期采用 Git 提交日期（北京时间，UTC+8），同一天的相关改动合并说明；完整提交记录可查看每一次提交的内容与时间。
 
 ## 2026-12-08
 
+- V1.14 已通过 PR #16 合入 `main`，开发分支和 PDK 菜单版本更新至 V1.15。
 - 新增 **版图 → 黑盒替换为白盒**，支持库实例和几何匹配的静态 GDS 单元。所需授权白盒全部就绪后统一替换，保留实例位置和阵列，支持一次撤销。
 
 ## 2026-12-07 · 500 nm 干涉臂光开关

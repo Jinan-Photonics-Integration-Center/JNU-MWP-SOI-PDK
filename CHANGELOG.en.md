@@ -5,12 +5,13 @@
 
 # Changelog
 
-[Back to README](README.en.md) · [Full commit history](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.14/)
+[Back to README](README.en.md) · [Full commit history](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.15/)
 
 Updates are listed newest first. Historical dates follow Git commit dates in Beijing time (UTC+8). Related changes on the same day are grouped; the full commit history shows the content and timestamp of every commit.
 
 ## 2026-12-08
 
+- Merged V1.14 into `main` via PR #16 and advanced the development branch and PDK menu to V1.15.
 - Added **Layout → Replace Blackboxes with Whiteboxes** for linked devices and matching static GDS cells. Replacement requires the corresponding installed whiteboxes, preserves instance placement and arrays, and can be undone in one step.
 
 ## 2026-12-07 · Optical switch with 500 nm arms
