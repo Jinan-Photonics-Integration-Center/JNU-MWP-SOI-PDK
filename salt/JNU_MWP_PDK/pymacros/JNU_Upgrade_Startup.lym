@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<klayout-macro>
+ <description>JNU V1.13 upgrade compatibility</description>
+ <category>pymacros</category>
+ <autorun>true</autorun>
+ <autorun-early>true</autorun-early>
+ <show-in-menu>false</show-in-menu>
+ <interpreter>python</interpreter>
+ <text># 时间: 2026-12
+from pathlib import Path
+import pya
+
+# 旧菜单完成快进后仍挂载内层目录。读取用户版图之前先注册新版技术和波导。
+def _start_from_old_installation():
+    legacy = Path(__file__).resolve().parents[1]
+    home = Path(pya.Application.instance().application_data_path())
+    if (home / "salt/JNU_MWP_PDK").resolve() == legacy:
+        source = legacy.parents[1] / "pymacros" / "JNU_MWP_PDK_Startup.lym"
+        pya.Macro(str(source)).run()
+
+_start_from_old_installation()
+</text>
+</klayout-macro>
