@@ -11,6 +11,7 @@ Updates are listed newest first. Historical dates follow Git commit dates in Bei
 
 ## 2026-12-08
 
+- V1.13 installations on `main` can upgrade from **Check for PDK Updates**. Restarting migrates the old package link and preserves installed whiteboxes.
 - Added **Layout → Replace Blackboxes with Whiteboxes** for linked devices and matching static GDS cells. Replacement requires the corresponding installed whiteboxes, preserves instance placement and arrays, and can be undone in one step.
 
 ## 2026-12-07 · Optical switch with 500 nm arms
