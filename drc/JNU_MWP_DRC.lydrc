@@ -97,5 +97,7 @@ PinRec.not_inside(LayerSi).output("波导断开警告", "端口必须与硅材�
 # 深槽与金属的最小间距：M1 为 12 um，M2 为 12 um。
 LayerDeepTrench.separation(LayerM1, 12.0 - tol).output("深槽与 M1 间距违规", "深槽与 M1 最小间距违规，最小要求 12 um")
 LayerDeepTrench.separation(LayerM2, 12.0 - tol).output("深槽与 M2 间距违规", "深槽与 M2 最小间距违规，最小要求 12 um")
+# 用多边形交集单独报告有实际面积的重叠，边缘间距仍由上面的规则检查。
+(LayerDeepTrench &amp; LayerM2).output("深槽与 M2 重叠违规", "201/0 深槽与 12/0 金属存在实际面积重叠")
 </text>
 </klayout-macro>

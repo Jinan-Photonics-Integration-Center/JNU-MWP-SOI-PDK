@@ -39,7 +39,8 @@ def probe():
         assert all(black.layout().cell(cell.name) for cell in layout.top_cells())
     window = pya.Application.instance().main_window()
     actions = getattr(window, "_jnu_menu_actions_by_id", {})
-    assert len(actions) == 15
+    assert len(actions) == 16 and "jnu_action_replace_blackboxes" in actions
+    assert not white.loaded_whiteboxes
     expected_shortcuts = {
         "jnu_action_path_to_waveguide": "9",
         "jnu_action_waveguide_to_path": "8",
@@ -147,7 +148,7 @@ def main():
         assert "CLONE_INSTALLED" in run(command)
         assert "ALREADY_LINKED" in run(command)
         target = home / "salt" / "JNU_MWP_PDK"
-        assert target.resolve() == (args.repo / "salt" / "JNU_MWP_PDK").resolve()
+        assert target.resolve() == args.repo.resolve()
         # 显式路径优先于环境变量；默认目录从用户配置文件路径推导，不固定盘符。
         explicit = Path(directory) / "explicit user home"
         assert "CLONE_INSTALLED" in run(command + ["-KLayoutHome", str(explicit)])

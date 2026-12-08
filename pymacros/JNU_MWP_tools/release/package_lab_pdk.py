@@ -33,7 +33,7 @@ def build_package(output, source=PDK_ROOT, gds_source=None):
     whitebox_gds = sorted(fixed_gds.glob("*.gds"))
     if not whitebox_gds:
         raise RuntimeError("完整实验室包需要独立器件库白盒 GDS 目录：%s" % fixed_gds)
-    license_file = source.parents[1] / "LICENSE.md"
+    license_file = source / "LICENSE.md"
     if not license_file.is_file():
         raise FileNotFoundError("未找到项目 LICENSE.md：%s" % license_file)
 

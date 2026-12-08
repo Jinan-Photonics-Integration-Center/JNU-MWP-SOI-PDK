@@ -51,7 +51,7 @@
 
 ## Runtime Reload
 
-- `JNU_MWP_SOI_PDK V1.13 → Reload JNU PDK` 在当前菜单回调退出后异步执行，避免重建菜单时销毁正在触发的 Action。待触发的单次 timer 只能由 `reload_pdk` 模块级引用保存，禁止写入或读取 `MainWindow` 的动态 Python 属性；重复触发必须合并为一次。
+- `JNU_MWP_SOI_PDK V1.14 → Reload JNU PDK` 在当前菜单回调退出后异步执行，避免重建菜单时销毁正在触发的 Action。待触发的单次 timer 只能由 `reload_pdk` 模块级引用保存，禁止写入或读取 `MainWindow` 的动态 Python 属性；重复触发必须合并为一次。
 - 清除 `JNU_MWP_pcells`、`JNU_MWP_tools` 与 `JNULib` 模块缓存后从磁盘重新导入；同名公开库只保留一个，并调用 `Library.refresh()` 更新全部 client layout。
 - 对已打开 layout 中现存的 `Waveguide` / `Composite_Waveguide` 以同名新声明调用 `register_pcell`，保持 PCell ID 不变，再调用 `Layout.refresh()` 重算已有 variant。
 - 菜单宏注册必须幂等：删除全部已知 action item、替换主窗口持久 action 列表后再插入。重建前以稳定 action ID 保存当前 `pya.Action.shortcut`；若当前值已为空，则从 `Application.get_config("key-bindings")` 中相同完整菜单路径恢复，且不得改写用户配置。成功只写短暂状态栏消息，失败弹窗且不得删除用户布局对象。
@@ -93,7 +93,7 @@
 ### Git Clone Installation
 
 - 默认使用 Git 克隆源码，仓库根的 `Install_Cloned_PDK.ps1` 创建用户 KLayout `salt/JNU_MWP_PDK` 到克隆目录内相应源码的目录联接；不得静默覆盖已有安装或用户私有 GDS。
-- 目录上的箭头可能是 Junction 的显示标记；用 `Get-Item -Force` 的 `LinkType`、`Target` 判断，不据图标判定为 `.lnk`。本机 SOI 的 `C:\Users\zjy\KLayout\salt\JNU_MWP_PDK` 指向 `C:\Users\zjy\KLayout\JNU-MWP-SOI-PDK\salt\JNU_MWP_PDK`；这两个入口访问同一份文件，不另建副本。排查其他 PDK 时单独读取其目标，不套用 SOI 路径。
+- 目录上的箭头可能是 Junction 的显示标记；用 `Get-Item -Force` 的 `LinkType`、`Target` 判断，不据图标判定为 `.lnk`。本机 SOI 的 `C:\Users\zjy\KLayout\salt\JNU-MWP-SOI-PDK` 指向 `C:\Users\zjy\KLayout\salt\JNU-MWP-SOI-PDK\salt\JNU_MWP_PDK`；这两个入口访问同一份文件，不另建副本。排查其他 PDK 时单独读取其目标，不套用 SOI 路径。
 - 无需复制 `tech/`；遇到旧技术副本或独立 loader，先由用户备份到 KLayout 外再安装。仓库应位于 salt 扫描目录之外。
 - 更新在克隆的 main 上执行 `git pull --ff-only origin main`，然后重启；不自动注册在线安装索引，也不重新生成重复运行时代码树。
 - 维护者本机的 canonical 开发目录不因安装文档变更而自动迁移。私有 GDS、其他 PDK 与 GitHub 可见性保持独立管理。

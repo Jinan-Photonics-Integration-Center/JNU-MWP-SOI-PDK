@@ -7,9 +7,9 @@
 
 # JNU-MWP-SOI-PDK
 
-**Current version V1.13**
+**Current version V1.14**
 
-A KLayout silicon photonics PDK from Jinan University's Optoelectronic Hybrid Integration Laboratory. It provides the `JNU_MWP_SOI_PDK` technology, parametric `JNULib`, fixed-device `JNULib_BlackBox`, waveguide tools, and DRC. The top-level menu shows `JNU_MWP_SOI_PDK V1.13`. The public repository works independently with ten PCell types and 35 fixed blackboxes; 35 fixed whitebox GDS files are available through a separately authorized library.
+A KLayout silicon photonics PDK from Jinan University's Optoelectronic Hybrid Integration Laboratory. It provides the `JNU_MWP_SOI_PDK` technology, parametric `JNULib`, fixed-device `JNULib_BlackBox`, waveguide tools, and DRC. The top-level menu shows `JNU_MWP_SOI_PDK V1.14`. The public repository works independently with ten PCell types and 35 fixed blackboxes; 35 fixed whitebox GDS files are available through a separately authorized library.
 
 **[Technical handbook V1.10 (Chinese, 2026-11-16)](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/releases/tag/handbook-v1.10-20261116)** · **[Changelog and update dates](CHANGELOG.en.md)**
 
@@ -26,6 +26,8 @@ Install KLayout and [Git](https://git-scm.com/downloads) first.
 
 The macro reads KLayout's actual user directory, clones the default branch, and creates a directory junction; KLayout and the source clone may reside on different drives. You can also use the AI installation prompt below.
 
+If you clone directly into `salt/JNU-MWP-SOI-PDK` under your KLayout user directory, restart KLayout to load the package. If the technology or menu disappears after updating an older installation, run `.\Install_Cloned_PDK.ps1 -KLayoutHome "your KLayout user directory"` from the clone root to repair the junction, then restart.
+
 ### Install or update with an AI agent
 
 Copy these prompts into an AI agent **that can access local files and run commands**. It should inspect the current installation and preserve other PDKs, private GDS, and local changes.
@@ -41,8 +43,8 @@ Copy these prompts into an AI agent **that can access local files and run comman
 <a id="updates-and-whitebox-gds"></a>
 ### Updates, language, and whiteboxes
 
-- A `main` installation checks GitHub for updates at startup. Click **Update now** in the prompt or use **JNU_MWP_SOI_PDK V1.13 → Check for PDK Updates**. Development branches do not show automatic update prompts. Restart KLayout after updating.
-- Authorized users can choose **JNU_MWP_SOI_PDK V1.13 → Install / Update Whitebox Library** to install 35 fixed whiteboxes from the separate [JNU-MWP-SOI-Library](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-Library). This public PDK repository contains no whitebox GDS.
+- A `main` installation checks GitHub for updates at startup. Click **Update now** in the prompt or use **JNU_MWP_SOI_PDK V1.14 → Check for PDK Updates**. Development branches do not show automatic update prompts. Restart KLayout after updating.
+- Authorized users can choose **JNU_MWP_SOI_PDK V1.14 → Install / Update Whitebox Library** to install 35 fixed whiteboxes from the separate [JNU-MWP-SOI-Library](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-Library). This public PDK repository contains no whitebox GDS.
 
 ## Features and user guide
 

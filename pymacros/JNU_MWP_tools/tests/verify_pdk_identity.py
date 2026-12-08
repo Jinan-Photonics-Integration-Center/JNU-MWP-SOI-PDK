@@ -32,7 +32,7 @@ def _probe():
 
     app = pya.Application.instance()
     window = app.main_window()
-    assert MENU_TITLE == "JNU_MWP_SOI_PDK V1.13"
+    assert MENU_TITLE == "JNU_MWP_SOI_PDK V1.14"
     assert pya.Technology.has_technology(TECHNOLOGY_NAME)
     assert not pya.Technology.has_technology(LEGACY_TECHNOLOGY_NAME)
     assert app.get_config("initial-technology") == TECHNOLOGY_NAME
@@ -93,7 +93,7 @@ def _probe():
         macro.run()
         macro.run()
         assert window.menu().action("jnu_mwp_pdk_menu").title == MENU_TITLE
-        assert len(window._jnu_menu_actions) == 15
+        assert len(window._jnu_menu_actions) == 16
         assert window._jnu_menu_actions_by_id[action_id].title == "吸附器件 / Snap components"
         assert not window.menu().is_menu("jnu_mwp_pdk_menu.language")
         assert window._jnu_menu_actions_by_id[action_id].shortcut == "Ctrl+Alt+K"

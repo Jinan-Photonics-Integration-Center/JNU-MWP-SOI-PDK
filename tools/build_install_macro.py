@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "salt/JNU_MWP_PDK/pymacros/JNU_MWP_tools/actions/install_pdk.py"
+SOURCE = ROOT / "pymacros/JNU_MWP_tools/actions/install_pdk.py"
 
 
 def build():

@@ -70,6 +70,7 @@ class JNULib(pya.Library):
         ly = self.layout()
 
         # 先把外部 GDS 中已有的器件加载进库，再注册参数化器件。
+        self.loaded_whiteboxes = set()
         self._load_gds_cells(ly)
         self._register_pcells(ly)
 
@@ -104,6 +105,9 @@ class JNULib(pya.Library):
                 print("%s loading: %s" % (LIBRARY_NAME, name))
                 new_cell = ly.create_cell(name)
                 new_cell.copy_tree(cell)
+                if (not cell.bbox_per_layer(temp.layer(1, 0)).empty()
+                        and cell.bbox_per_layer(temp.layer(998, 0)).empty()):
+                    self.loaded_whiteboxes.add(name)
 
     def _register_pcells(self, ly):
         """注册需要出现在 Library 面板中的 PCell。"""

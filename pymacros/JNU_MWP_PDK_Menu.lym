@@ -16,7 +16,7 @@
  <dsl-interpreter-name/>
  <text># -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-11
+# 时间: 2026-12
 
 # JNU_MWP_PDK GUI 菜单初始化宏。
 # 该宏在 KLayout 顶部菜单创建带版本号的 JNU_MWP_SOI_PDK 入口，并使用持久化的
@@ -61,6 +61,7 @@ _MENU_TITLES_ZH = {
     "jnu_action_sbend_connect_between_two_cells": "通过波导连接器件",
     "jnu_action_make_pins_for_cell": "为单元生成端口",
     "jnu_action_layer_exclude": "排除图层",
+    "jnu_action_replace_blackboxes": "黑盒替换为白盒",
     "jnu_action_numerical_text_array": "数字文本阵列",
     "jnu_action_snap_components": "吸附器件",
     "jnu_action_generate_cell_blocks": "生成单元覆盖 Block",
@@ -419,6 +420,7 @@ def register_jnu_menu_items():
         (waveguide_parent, "jnu_action_sbend_connect_between_two_cells", "Cell Connect by Waveguide", _CELL_CONNECT_CODE),
         (layout_parent, "jnu_action_make_pins_for_cell", "Make Pins for Cell", _MAKE_PINS_CODE),
         (layout_parent, "jnu_action_layer_exclude", "Layer Exclude", _LAYER_EXCLUDE_CODE),
+        (layout_parent, "jnu_action_replace_blackboxes", "Replace Blackboxes with Whiteboxes", "from JNU_MWP_tools.actions.replace_blackboxes import replace_blackboxes; replace_blackboxes()"),
         (layout_parent, "jnu_action_numerical_text_array", "Numerical text array", _NUMERICAL_TEXT_ARRAY_CODE),
         (layout_parent, "jnu_action_snap_components", "Snap components", _SNAP_COMPONENTS_CODE),
         (layout_parent, "jnu_action_generate_cell_blocks", "Generate Cell Blocks", _CELL_BLOCKS_CODE),

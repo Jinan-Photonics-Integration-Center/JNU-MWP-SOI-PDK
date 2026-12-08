@@ -20,7 +20,7 @@ PDK_URL = f"https://github.com/{PDK}.git"
 LIBRARY_URL = f"https://github.com/{LIBRARY}.git"
 DEV_REF = re.compile(r"refs/heads/JNU_MWP_PDK_V[0-9]+\.[0-9]+")
 ROOT = Path(__file__).resolve().parents[1]
-PYMACROS = Path("salt/JNU_MWP_PDK/pymacros")
+PYMACROS = Path("pymacros")
 BLACKBOX_DIR = PYMACROS / "JNU_MWP_blackbox_gds"
 CONVERTER = ROOT / PYMACROS / "JNU_MWP_tools/release/sync_blackboxes_from_library.py"
 MUTATION = """
@@ -56,13 +56,13 @@ def push_library(directory):
     subprocess.run(["git", "push", "origin", "HEAD:refs/heads/main"], cwd=directory, check=True)
 
 
-def blackbox_changes(target):
+def blackbox_changes(target, blackbox_dir=BLACKBOX_DIR):
     records = git("diff", "--cached", "--name-status", "--no-renames", "-z", cwd=target)
     fields = records.decode("utf-8").split("\0")[:-1]
     additions, deletions = [], []
     for status, name in zip(fields[::2], fields[1::2], strict=True):
         path = PurePosixPath(name)
-        if (path.parent != PurePosixPath(BLACKBOX_DIR.as_posix())
+        if (path.parent != PurePosixPath(blackbox_dir.as_posix())
                 or path.suffix != ".gds" or path.name.startswith("Pcell_")):
             raise RuntimeError("提交包含固定黑盒 GDS 目录以外的文件。")
         if status == "D":
@@ -88,15 +88,16 @@ def prepare(library_url=LIBRARY_URL, pdk_url=PDK_URL):
         git("clone", "--quiet", "--single-branch", "--depth=1", "--branch",
             ref.removeprefix("refs/heads/"), pdk_url, target)
         base = git("rev-parse", "HEAD", cwd=target).decode("ascii").strip()
-        output = target / BLACKBOX_DIR
+        blackbox_dir = BLACKBOX_DIR if (target / "grain.xml").is_file() else Path("salt/JNU_MWP_PDK") / BLACKBOX_DIR
+        output = target / blackbox_dir
         if output.resolve() != output or any(path.is_symlink() for path in output.iterdir()):
             raise RuntimeError("黑盒目录或文件不得使用符号链接。")
         subprocess.run(
             [sys.executable, str(CONVERTER), "--source", str(library / "JNU_MWP_gds"),
              "--output", str(output)], check=True,
         )
-        git("add", "-A", "--", f":(glob){BLACKBOX_DIR.as_posix()}/*.gds", cwd=target)
-        changes = blackbox_changes(target)
+        git("add", "-A", "--", f":(glob){blackbox_dir.as_posix()}/*.gds", cwd=target)
+        changes = blackbox_changes(target, blackbox_dir)
 
     if not any(changes.values()):
         return None
