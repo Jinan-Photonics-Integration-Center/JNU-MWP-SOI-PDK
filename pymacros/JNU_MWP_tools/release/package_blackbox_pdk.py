@@ -300,7 +300,12 @@ def _copy_port_annotations(src_cell, dst_cell, src_layout, dst_layout, body):
         shape = iterator.shape()
         if shape.is_text():
             text = shape.text.transformed(iterator.itrans())
-            if re.fullmatch(r"(?:in(?:put)?|out(?:put)?|(?:TE|TM)\d*(?:\s*\+\s*(?:TE|TM)\d*)?|\d+(?:\.\d+)?\s*%)",
+            # 此器件的公开工艺说明保留白盒中的位置和字号，不吸附到光端口。
+            if (dst_cell.name == "1550_PR_50/50_TE0-to-TM0_TE-input"
+                    and text.string == "Reciprocal device, 70nm-shallow-etch"):
+                dst_cell.shapes(dst_layout.layer(TEXT_LAYER)).insert(
+                    _scale_text(text, src_layout.dbu, dst_layout.dbu))
+            elif re.fullmatch(r"(?:in(?:put)?|out(?:put)?|(?:TE|TM)\d*(?:\s*\+\s*(?:TE|TM)\d*)?|\d+(?:\.\d+)?\s*%)",
                             text.string.strip(), re.IGNORECASE):
                 disp = _scale_point(text.trans.disp, src_layout.dbu, dst_layout.dbu)
                 pin = min(pins, key=lambda item: (item.x - disp.x)**2 + (item.y - disp.y)**2)

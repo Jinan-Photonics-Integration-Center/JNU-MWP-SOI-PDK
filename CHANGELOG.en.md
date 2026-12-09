@@ -11,6 +11,10 @@ Updates are listed newest first. Historical dates follow Git commit dates in Bei
 
 ## 2026-12-09
 
+- The 50/50 PR now carries a reciprocity and shallow-etch note in both libraries, plus an author and date in the whitebox.
+
+- Updated the geometry and ports of `1550_PR_TM0_TE0`. Both libraries label opt1 (left) TM0 and opt2 (right) TE0. Both ports are now 500 nm wide. Check connections in existing layouts. Removed the obsolete `1550_PR` library entry.
+
 - Added `1550_PR_50/50_TE0-to-TM0_TE-input` and renamed `1550_PR_TM0_TE0` to `1550_PR_TM0-to-TE0`. Both previous device names still resolve in existing layouts.
 
 - Renamed the fixed device `1550_PR` to `1550_PR_TM0_TE0` in the whitebox, blackbox and scripting catalog. Existing layout references remain supported.

@@ -92,7 +92,7 @@ class JNULib(pya.Library):
                     break
 
         for filename in sorted(available):
-            if not filename.lower().endswith(".gds"):
+            if not filename.lower().endswith(".gds") or filename.casefold() == "1550_pr.gds":
                 continue
             canonical = RENAMED_FIXED_CELLS.get(os.path.splitext(filename)[0])
             if canonical and preferred[canonical] + ".gds" != filename:
@@ -108,6 +108,8 @@ class JNULib(pya.Library):
             for top_cell in temp.each_top_cell():
                 # KLayout 不同版本的 each_top_cell 可能返回 cell index 或 cell 对象。
                 cell = temp.cell(top_cell) if isinstance(top_cell, int) else top_cell
+                if cell.name == "1550_PR":
+                    continue
                 name = SOURCE_CELL_NAMES.get(cell.name, cell.name)
                 if target_name and cell.name == source_name.replace("×", "*"):
                     name = target_name

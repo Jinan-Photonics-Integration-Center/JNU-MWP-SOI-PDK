@@ -66,7 +66,7 @@ def _load_gds_blackbox(ly):
         temporary.read(os.path.join(gds_dir, filename))
         for source in temporary.each_top_cell():
             source = temporary.cell(source) if isinstance(source, int) else source
-            if source.name.startswith("Pcell_"):
+            if source.name.startswith("Pcell_") or source.name == "1550_PR":
                 continue
             if source.name in names or source.bbox().empty():
                 raise RuntimeError("黑盒名称重复或器件为空：%s" % source.name)
