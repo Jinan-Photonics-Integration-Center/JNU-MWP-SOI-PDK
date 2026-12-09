@@ -72,7 +72,7 @@ def main():
     assert len(names) == 35, "黑盒器件数应为 35 个：%d" % len(names)
     assert {
         "1550_crossing4", "1310_350nm_TE_temminator", "1550_500nm_TE_terminator",
-        "1310_Ybranch", "1550_Ybranch", "1550_PR",
+        "1310_Ybranch", "1550_Ybranch", "1550_PR_TM0_TE0",
     } <= names
     assert not any(name.startswith("Pcell_") for name in names)
     assert "1550_2um_TE_terminator" in names

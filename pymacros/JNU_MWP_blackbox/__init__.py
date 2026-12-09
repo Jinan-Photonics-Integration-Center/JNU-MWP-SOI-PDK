@@ -1,7 +1,7 @@
 # $autorun
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-11
+# 时间: 2026-12
 
 # JNULib_BlackBox 黑盒器件库初始化脚本。
 # 直接加载已验收的黑盒 GDS，保留 BlackBox 主体、Si 端口直段及 PinRec。
@@ -25,6 +25,8 @@ LIBRARY_DBU = 0.001                  # JNU_MWP_PDK 的数据库单位，1 nm。
 LIBRARY_NAME = "JNULib_BlackBox"
 LEGACY_LIBRARY_NAMES = ("JNULib_BlackBox_v1.1", "JNULib_BlackBox_v1.0")
 BLACKBOX_GDS_DIR = os.path.join(PYMACROS_DIR, "JNU_MWP_blackbox_gds")
+from JNU_MWP_tools.core.blackbox_label import insert_device_label
+from JNU_MWP_tools.core.public_ebeam_cells import RENAMED_FIXED_CELLS
 from JNU_MWP_tools.core.pdk_identity import PDK_VERSION, TECHNOLOGY_NAME
 
 
@@ -73,6 +75,19 @@ def _load_gds_blackbox(ly):
             # copy_tree 同时转换 dbu 并保留标签子单元、端口及非物理占位层。
             target.copy_tree(source)
             print("%s loaded: %s" % (LIBRARY_NAME, source.name))
+
+    # Old static PR layouts contain the original device label as polygonal text.
+    for old, new in RENAMED_FIXED_CELLS.items():
+        if new not in names:
+            continue
+        canonical = ly.cell(new)
+        legacy = ly.create_cell(old)
+        for layer in ly.layer_indices():
+            for shape in canonical.shapes(layer).each():
+                if shape.is_text() and shape.text.string == new + " (black box)":
+                    continue
+                legacy.shapes(layer).insert(shape)
+        insert_device_label(legacy, canonical.bbox_per_layer(ly.layer(998, 0)))
 
 
 class JNULibBlackBox(pya.Library):

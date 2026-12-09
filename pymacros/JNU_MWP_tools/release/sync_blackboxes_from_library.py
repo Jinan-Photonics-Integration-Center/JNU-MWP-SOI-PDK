@@ -17,7 +17,7 @@ PYMACROS = Path(__file__).resolve().parents[2]
 if str(PYMACROS) not in sys.path:
     sys.path.insert(0, str(PYMACROS))
 
-from JNU_MWP_tools.core.public_ebeam_cells import PUBLIC_EBEAM_CELL_NAMES
+from JNU_MWP_tools.core.public_ebeam_cells import PUBLIC_EBEAM_CELL_NAMES, RENAMED_FIXED_CELLS
 from JNU_MWP_tools.release.blackbox_validation import verify_blackbox_gds
 from JNU_MWP_tools.release.package_blackbox_pdk import LIBRARY_DBU, _draw_blackbox_cell
 
@@ -25,7 +25,7 @@ from JNU_MWP_tools.release.package_blackbox_pdk import LIBRARY_DBU, _draw_blackb
 # 规范白盒已统一文件名与顶层名称；旧 EBeam 名称只由运行时加载器兼容。
 SOURCE_NAMES = {name: name for name in PUBLIC_EBEAM_CELL_NAMES}
 MINIMUM_FIXED_COUNT = 35
-REQUIRED_SOURCE_NAMES = {*SOURCE_NAMES, "1550_1x8_MMI", "1550_1x10_MMI"}
+REQUIRED_SOURCE_NAMES = {*SOURCE_NAMES, *RENAMED_FIXED_CELLS.values(), "1550_1x8_MMI", "1550_1x10_MMI"}
 
 
 def _write_blackbox(cell, source_layout, destination, target_name=None):

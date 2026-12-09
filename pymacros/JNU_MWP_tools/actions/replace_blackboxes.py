@@ -5,6 +5,8 @@ import re
 
 import pya
 
+from JNU_MWP_tools.core.public_ebeam_cells import RENAMED_FIXED_CELLS
+
 TITLE = "黑盒替换为白盒 / Replace Blackboxes with Whiteboxes"
 
 
@@ -75,8 +77,9 @@ def replace_in_view(view):
         else:
             continue
         white = destinations[name]
-        source = white.layout().cell(name) if white else None
-        if source is None or name not in white.loaded_whiteboxes:
+        canonical = RENAMED_FIXED_CELLS.get(name, name)
+        source = white.layout().cell(canonical) if white else None
+        if source is None or canonical not in white.loaded_whiteboxes:
             missing.add(name)
             continue
         if (not instances and cell.is_locked()) or any(i.parent_cell.is_locked() for i in instances):

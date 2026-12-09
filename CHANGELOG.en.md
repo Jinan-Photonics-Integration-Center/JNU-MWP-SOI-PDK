@@ -11,6 +11,8 @@ Updates are listed newest first. Historical dates follow Git commit dates in Bei
 
 ## 2026-12-09
 
+- Renamed the fixed device `1550_PR` to `1550_PR_TM0_TE0` in the whitebox, blackbox and scripting catalog. Existing layout references remain supported.
+
 - Blackbox replacement now recognizes static 95/5 splitters when GDS export changes PinRec or Text label size and alignment. Port coordinates, ratio labels, and geometry must still match.
 
 ## 2026-12-08

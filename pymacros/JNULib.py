@@ -27,7 +27,7 @@ if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 
 from JNU_MWP_tools.core.fixed_gds import fixed_gds_directory
-from JNU_MWP_tools.core.public_ebeam_cells import FIXED_CELL_ALIASES
+from JNU_MWP_tools.core.public_ebeam_cells import FIXED_CELL_ALIASES, RENAMED_FIXED_CELLS
 from JNU_MWP_tools.core.pdk_identity import PDK_VERSION, TECHNOLOGY_NAME
 
 GDS_DIR = fixed_gds_directory(SCRIPT_DIR)
@@ -86,6 +86,9 @@ class JNULib(pya.Library):
         for filename in sorted(os.listdir(GDS_DIR)):
             if not filename.lower().endswith(".gds"):
                 continue
+            canonical = RENAMED_FIXED_CELLS.get(os.path.splitext(filename)[0])
+            if canonical and os.path.isfile(os.path.join(GDS_DIR, canonical + ".gds")):
+                continue
             fullpath = os.path.join(GDS_DIR, filename)
             temp = pya.Layout()
             temp.read(fullpath)
@@ -108,6 +111,10 @@ class JNULib(pya.Library):
                 if (not cell.bbox_per_layer(temp.layer(1, 0)).empty()
                         and cell.bbox_per_layer(temp.layer(998, 0)).empty()):
                     self.loaded_whiteboxes.add(name)
+
+        for old, new in RENAMED_FIXED_CELLS.items():
+            if new in self.loaded_whiteboxes:
+                ly.create_cell(old).copy_tree(ly.cell(new))
 
     def _register_pcells(self, ly):
         """注册需要出现在 Library 面板中的 PCell。"""
