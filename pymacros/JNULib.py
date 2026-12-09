@@ -27,7 +27,7 @@ if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 
 from JNU_MWP_tools.core.fixed_gds import fixed_gds_directory
-from JNU_MWP_tools.core.public_ebeam_cells import FIXED_CELL_ALIASES
+from JNU_MWP_tools.core.public_ebeam_cells import FIXED_CELL_ALIASES, RENAMED_FIXED_CELLS
 from JNU_MWP_tools.core.pdk_identity import PDK_VERSION, TECHNOLOGY_NAME
 
 GDS_DIR = fixed_gds_directory(SCRIPT_DIR)
@@ -83,8 +83,19 @@ class JNULib(pya.Library):
             print("%s: PCells ready; fixed whitebox GDS not installed." % LIBRARY_NAME)
             return
 
-        for filename in sorted(os.listdir(GDS_DIR)):
-            if not filename.lower().endswith(".gds"):
+        available = set(os.listdir(GDS_DIR))
+        preferred = {}
+        for old, new in RENAMED_FIXED_CELLS.items():
+            for stem in (new, old):
+                if stem + ".gds" in available:
+                    preferred.setdefault(new, stem)
+                    break
+
+        for filename in sorted(available):
+            if not filename.lower().endswith(".gds") or filename.casefold() == "1550_pr.gds":
+                continue
+            canonical = RENAMED_FIXED_CELLS.get(os.path.splitext(filename)[0])
+            if canonical and preferred[canonical] + ".gds" != filename:
                 continue
             fullpath = os.path.join(GDS_DIR, filename)
             temp = pya.Layout()
@@ -97,6 +108,8 @@ class JNULib(pya.Library):
             for top_cell in temp.each_top_cell():
                 # KLayout 不同版本的 each_top_cell 可能返回 cell index 或 cell 对象。
                 cell = temp.cell(top_cell) if isinstance(top_cell, int) else top_cell
+                if cell.name == "1550_PR":
+                    continue
                 name = SOURCE_CELL_NAMES.get(cell.name, cell.name)
                 if target_name and cell.name == source_name.replace("×", "*"):
                     name = target_name

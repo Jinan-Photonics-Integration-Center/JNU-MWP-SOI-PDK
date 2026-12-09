@@ -5,12 +5,27 @@
 
 # Changelog
 
-[Back to README](README.en.md) · [Full commit history](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.14/)
+[Back to README](README.en.md) · [Full commit history](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.15/)
 
 Updates are listed newest first. Historical dates follow Git commit dates in Beijing time (UTC+8). Related changes on the same day are grouped; the full commit history shows the content and timestamp of every commit.
 
+## 2026-12-09
+
+- Flattened the 50/50 TE-input PR and removed its taper parameter text. Each whitebox end has a 5 µm straight extension. The blackbox shows a 0.2 µm straight extending inward from each corresponding facet. Both libraries now list the TM0-to-TE0 PR only as `1550_PR_TM0-to-TE0`.
+
+- The 50/50 PR now carries a reciprocity and shallow-etch note in both libraries, plus an author and date in the whitebox.
+
+- Updated the geometry and ports of `1550_PR_TM0_TE0`. Both libraries label opt1 (left) TM0 and opt2 (right) TE0. Both ports are now 500 nm wide. Check connections in existing layouts. Removed the obsolete `1550_PR` library entry.
+
+- Added `1550_PR_50/50_TE0-to-TM0_TE-input` and renamed `1550_PR_TM0_TE0` to `1550_PR_TM0-to-TE0`. Both previous device names still resolve in existing layouts.
+
+- Renamed the fixed device `1550_PR` to `1550_PR_TM0_TE0` in the whitebox, blackbox and scripting catalog. Existing layout references remain supported.
+
+- Blackbox replacement now recognizes static 95/5 splitters when GDS export changes PinRec or Text label size and alignment. Port coordinates, ratio labels, and geometry must still match.
+
 ## 2026-12-08
 
+- Merged V1.14 into `main` via PR #16 and advanced the development branch and PDK menu to V1.15.
 - V1.13 installations on `main` can upgrade from **Check for PDK Updates**. Restarting migrates the old package link and preserves installed whiteboxes.
 - Added **Layout → Replace Blackboxes with Whiteboxes** for linked devices and matching static GDS cells. Replacement requires the corresponding installed whiteboxes, preserves instance placement and arrays, and can be undone in one step.
 

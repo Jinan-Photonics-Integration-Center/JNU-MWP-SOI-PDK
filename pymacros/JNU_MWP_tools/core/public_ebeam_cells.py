@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-11
+# 时间: 2026-12
 
 """EBeam 来源器件的统一名称，以及旧白盒文件的读取兼容映射。"""
 
@@ -17,7 +17,12 @@ PUBLIC_EBEAM_CELLS = (
 # 新白盒文件名、顶层 cell 名与器件库名称一致；旧名称仅用于兼容读取。
 PUBLIC_EBEAM_CELL_NAMES = tuple(name for _, name in PUBLIC_EBEAM_CELLS)
 
+RENAMED_FIXED_CELLS = {
+    "1550_PR_TM0_TE0": "1550_PR_TM0-to-TE0",
+}
+
 FIXED_CELL_ALIASES = dict(PUBLIC_EBEAM_CELLS)
+FIXED_CELL_ALIASES.update(RENAMED_FIXED_CELLS)
 FIXED_CELL_ALIASES.update({
     "1310_500nm_TE_terminator": "1310_350nm_TE_temminator",
     "1310_TE_Terminator": "1310_350nm_TE_temminator",
@@ -36,4 +41,4 @@ FIXED_CELL_ALIASES.update({
 FIXED_CELL_ALIASES.update({name.replace("*", "×"): target
                            for name, target in tuple(FIXED_CELL_ALIASES.items()) if "*" in name})
 
-__all__ = ["PUBLIC_EBEAM_CELLS", "PUBLIC_EBEAM_CELL_NAMES", "FIXED_CELL_ALIASES"]
+__all__ = ["PUBLIC_EBEAM_CELLS", "PUBLIC_EBEAM_CELL_NAMES", "FIXED_CELL_ALIASES", "RENAMED_FIXED_CELLS"]

@@ -1,7 +1,7 @@
 # $autorun
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-11
+# 时间: 2026-12
 
 # JNULib_BlackBox 黑盒器件库初始化脚本。
 # 直接加载已验收的黑盒 GDS，保留 BlackBox 主体、Si 端口直段及 PinRec。
@@ -25,6 +25,7 @@ LIBRARY_DBU = 0.001                  # JNU_MWP_PDK 的数据库单位，1 nm。
 LIBRARY_NAME = "JNULib_BlackBox"
 LEGACY_LIBRARY_NAMES = ("JNULib_BlackBox_v1.1", "JNULib_BlackBox_v1.0")
 BLACKBOX_GDS_DIR = os.path.join(PYMACROS_DIR, "JNU_MWP_blackbox_gds")
+from JNU_MWP_tools.core.public_ebeam_cells import RENAMED_FIXED_CELLS
 from JNU_MWP_tools.core.pdk_identity import PDK_VERSION, TECHNOLOGY_NAME
 
 
@@ -64,7 +65,7 @@ def _load_gds_blackbox(ly):
         temporary.read(os.path.join(gds_dir, filename))
         for source in temporary.each_top_cell():
             source = temporary.cell(source) if isinstance(source, int) else source
-            if source.name.startswith("Pcell_"):
+            if source.name.startswith("Pcell_") or source.name == "1550_PR" or source.name in RENAMED_FIXED_CELLS:
                 continue
             if source.name in names or source.bbox().empty():
                 raise RuntimeError("黑盒名称重复或器件为空：%s" % source.name)

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# 时间: 2026-11
+# 时间: 2026-12
 
 """JNU SOI PDK 的脚本接口。公开坐标、尺寸及端口宽度均以 µm 表示。"""
 
@@ -13,6 +13,7 @@ import tempfile
 import pya
 
 from JNU_MWP_tools.actions import path_to_waveguide as waveguide
+from JNU_MWP_tools.core.public_ebeam_cells import RENAMED_FIXED_CELLS
 from JNU_MWP_tools.core.common import PIN_LAYER
 from JNU_MWP_tools.core.internal_waveguide_registry import ensure_internal_waveguide_pcells
 from JNU_MWP_tools.core.pdk_identity import PDK_VERSION, TECHNOLOGY_NAME
@@ -133,7 +134,7 @@ def catalog(libraries=None):
         entries[name] = {
             "fixed": {cell.name: [port.__dict__ for port in _ports(cell)]
                       for cell in sorted(lib.top_cells(), key=lambda c: c.name)
-                      if not cell.is_pcell_variant()},
+                      if not cell.is_pcell_variant() and cell.name not in RENAMED_FIXED_CELLS},
             "pcells": {cell_name: {
                 param.name: {"default": _json_value(param.default),
                              "choices": [_json_value(value) for value in param.choice_values()],

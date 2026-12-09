@@ -17,15 +17,17 @@ PYMACROS = Path(__file__).resolve().parents[2]
 if str(PYMACROS) not in sys.path:
     sys.path.insert(0, str(PYMACROS))
 
-from JNU_MWP_tools.core.public_ebeam_cells import PUBLIC_EBEAM_CELL_NAMES
+from JNU_MWP_tools.core.public_ebeam_cells import PUBLIC_EBEAM_CELL_NAMES, RENAMED_FIXED_CELLS
 from JNU_MWP_tools.release.blackbox_validation import verify_blackbox_gds
 from JNU_MWP_tools.release.package_blackbox_pdk import LIBRARY_DBU, _draw_blackbox_cell
 
 
 # 规范白盒已统一文件名与顶层名称；旧 EBeam 名称只由运行时加载器兼容。
 SOURCE_NAMES = {name: name for name in PUBLIC_EBEAM_CELL_NAMES}
-MINIMUM_FIXED_COUNT = 35
-REQUIRED_SOURCE_NAMES = {*SOURCE_NAMES, "1550_1x8_MMI", "1550_1x10_MMI"}
+MINIMUM_FIXED_COUNT = 36
+REQUIRED_SOURCE_NAMES = {*SOURCE_NAMES, *RENAMED_FIXED_CELLS.values(), "1550_1x8_MMI", "1550_1x10_MMI",
+                         "1550_PR_50/50_TE0-to-TM0_TE-input"}
+REQUIRED_FILE_STEMS = {name.replace("/", "-"): name for name in REQUIRED_SOURCE_NAMES}
 
 
 def _write_blackbox(cell, source_layout, destination, target_name=None):
@@ -63,7 +65,7 @@ def sync_blackboxes(source, output=PYMACROS / "JNU_MWP_blackbox_gds"):
     source_files = sorted(path for path in source.glob("*.gds")
                           if not path.stem.startswith("Pcell_"))
     if len(source_files) < MINIMUM_FIXED_COUNT or not all(
-        (source / (name + ".gds")).is_file() for name in REQUIRED_SOURCE_NAMES
+        (source / (stem + ".gds")).is_file() for stem in REQUIRED_FILE_STEMS
     ):
         raise RuntimeError("独立器件库白盒不完整，至少需要 %d 个 GDS：%s" %
                            (MINIMUM_FIXED_COUNT, source))
@@ -81,7 +83,7 @@ def sync_blackboxes(source, output=PYMACROS / "JNU_MWP_blackbox_gds"):
             cell = layout.cell(tops[0]) if isinstance(tops[0], int) else tops[0]
             if cell.name.startswith("Pcell_"):
                 continue
-            if cell.bbox().empty() or (path.stem in REQUIRED_SOURCE_NAMES and cell.name != path.stem):
+            if cell.bbox().empty() or cell.name != REQUIRED_FILE_STEMS.get(path.stem, cell.name):
                 raise RuntimeError("白盒 GDS 源名称错误或器件为空：%s / %s" % (path, cell.name))
             target_name = SOURCE_NAMES.get(path.stem, cell.name)
             output_name = (SOURCE_NAMES.get(path.stem, path.stem) + ".gds")

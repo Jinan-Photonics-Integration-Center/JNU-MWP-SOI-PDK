@@ -19,6 +19,7 @@ import pya
 PDK_ROOT = Path(__file__).resolve().parents[3]
 if str(PDK_ROOT / "pymacros") not in sys.path:
     sys.path.insert(0, str(PDK_ROOT / "pymacros"))
+from JNU_MWP_tools.core.blackbox_label import TEXT_LAYER, insert_device_label
 from JNU_MWP_tools.core.pdk_identity import TECHNOLOGY_NAME as TECH_NAME
 from JNU_MWP_tools.release.blackbox_validation import OPTICAL_SWITCHES
 DEFAULT_OUTPUT = Path.home() / "Desktop" / "JNU_MWP_PDK_blackbox_v1.1"
@@ -30,9 +31,9 @@ LOADER_MACRO_NAME = "JNU_MWP_PDK_blackbox_loader.py"
 SI_LAYER = pya.LayerInfo(1, 0)
 PIN_LAYER = pya.LayerInfo(1, 10)
 DEVREC_LAYER = pya.LayerInfo(68, 0)
-TEXT_LAYER = pya.LayerInfo(10, 0)
 BLACKBOX_LAYER = pya.LayerInfo(998, 0)
 LIBRARY_DBU = 0.001
+RECIPROCAL_PR = "1550_PR_50/50_TE0-to-TM0_TE-input"
 PORT_STRAIGHT_LENGTH_UM = 0.2
 
 
@@ -300,7 +301,12 @@ def _copy_port_annotations(src_cell, dst_cell, src_layout, dst_layout, body):
         shape = iterator.shape()
         if shape.is_text():
             text = shape.text.transformed(iterator.itrans())
-            if re.fullmatch(r"(?:in(?:put)?|out(?:put)?|(?:TE|TM)\d*(?:\s*\+\s*(?:TE|TM)\d*)?|\d+(?:\.\d+)?\s*%)",
+            # 此器件的公开工艺说明保留白盒中的位置和字号，不吸附到光端口。
+            if (dst_cell.name == RECIPROCAL_PR
+                    and text.string == "Reciprocal device, 70nm-shallow-etch"):
+                dst_cell.shapes(dst_layout.layer(TEXT_LAYER)).insert(
+                    _scale_text(text, src_layout.dbu, dst_layout.dbu))
+            elif re.fullmatch(r"(?:in(?:put)?|out(?:put)?|(?:TE|TM)\d*(?:\s*\+\s*(?:TE|TM)\d*)?|\d+(?:\.\d+)?\s*%)",
                             text.string.strip(), re.IGNORECASE):
                 disp = _scale_point(text.trans.disp, src_layout.dbu, dst_layout.dbu)
                 pin = min(pins, key=lambda item: (item.x - disp.x)**2 + (item.y - disp.y)**2)
@@ -389,7 +395,8 @@ def _draw_blackbox_cell(src_cell, src_layout, dst_layout, target_name=None):
     _copy_pin_layer(src_cell, dst_cell, src_layout, dst_layout)
 
     devrec_index = dst_layout.layer(DEVREC_LAYER)
-    text_index = dst_layout.layer(TEXT_LAYER)
+    # 沿用已发布 GDS 的层写出顺序，避免仅因标注层注册时间变化而重发黑盒。
+    dst_layout.layer(TEXT_LAYER)
 
     body = _draw_port_straights(dst_cell, footprint)
     if not enclosure.empty() and (body + enclosure) != body:
@@ -412,68 +419,10 @@ def _draw_blackbox_cell(src_cell, src_layout, dst_layout, target_name=None):
                     raise ValueError("光开关金属层图元类型异常：%s，层 %d" % (dst_cell.name, number))
                 iterator.next()
 
-    label_text = dst_cell.name + " (black box)"
-    if not _insert_basic_text(dst_cell, body, dst_layout.dbu, label_text):
-        _insert_fallback_text(dst_cell, text_index, body, dst_layout.dbu, label_text)
-
-
-def _basic_text_mag(target_box, dbu, label_text):
-    """按黑盒区域估算 Basic TEXT 放大倍数，并给文字边界留出余量。"""
-
-    width_um = max(0.001, abs(target_box.width()) * dbu)
-    height_um = max(0.001, abs(target_box.height()) * dbu)
-    char_count = max(1, len(label_text))
-    by_height = height_um * 0.45 / 0.7
-    by_width = width_um / (char_count * 0.75)
-    return max(0.02, min(by_height, by_width))
-
-
-def _insert_basic_text(cell, target_box, dbu, label_text):
-    """优先插入 Basic 库 TEXT PCell，使黑盒文字显示为 Basic layout object。"""
-
-    layout = cell.layout()
-    try:
-        text_cell = layout.create_cell(
-            "TEXT",
-            "Basic",
-            {
-                "text": label_text,
-                "layer": TEXT_LAYER,
-                "mag": _basic_text_mag(target_box, dbu, label_text),
-            },
-        )
-    except Exception:
-        text_cell = None
-    if text_cell is None:
-        return False
-
-    bbox = text_cell.bbox()
-    if bbox.empty():
-        return False
-
-    cx = (target_box.left + target_box.right) // 2
-    cy = (target_box.bottom + target_box.top) // 2
-    text_cx = (bbox.left + bbox.right) // 2
-    text_cy = (bbox.bottom + bbox.top) // 2
-    cell.insert(
-        pya.CellInstArray(
-            text_cell.cell_index(),
-            pya.Trans(pya.Trans.R0, cx - text_cx, cy - text_cy),
-        )
-    )
-    return True
-
-
-def _insert_fallback_text(cell, text_index, target_box, dbu, label_text):
-    """Basic 库不可用时退回 primitive Text，保证黑盒包仍可生成。"""
-
-    cx = (target_box.left + target_box.right) // 2
-    cy = (target_box.bottom + target_box.top) // 2
-    text = pya.Text(label_text, pya.Trans(pya.Trans.R0, cx, cy))
-    shape = cell.shapes(text_index).insert(text)
-    shape.text_halign = 1
-    shape.text_valign = 1
-    shape.text_dsize = _basic_text_mag(target_box, dbu, label_text) * 0.7
+    insert_device_label(dst_cell, body)
+    if dst_cell.name == RECIPROCAL_PR:
+        # 将 Basic.TEXT 字形固化到顶层，独立 GDS 不依赖 PCell。
+        dst_cell.flatten(-1, True)
 
 
 def _generate_blackbox_gds(package_root):
