@@ -69,10 +69,10 @@ def main():
                     assert (info.layer, info.datatype) in allowed
                 if cell.name not in names:
                     assert not shapes or (info.layer, info.datatype) == (10, 0)
-    assert len(names) == 35, "黑盒器件数应为 35 个：%d" % len(names)
+    assert len(names) == 36, "黑盒器件数应为 36 个：%d" % len(names)
     assert {
         "1550_crossing4", "1310_350nm_TE_temminator", "1550_500nm_TE_terminator",
-        "1310_Ybranch", "1550_Ybranch", "1550_PR_TM0_TE0",
+        "1310_Ybranch", "1550_Ybranch", "1550_PR_TM0-to-TE0", "1550_PR_50/50_TE0-to-TM0_TE-input",
     } <= names
     assert not any(name.startswith("Pcell_") for name in names)
     assert "1550_2um_TE_terminator" in names

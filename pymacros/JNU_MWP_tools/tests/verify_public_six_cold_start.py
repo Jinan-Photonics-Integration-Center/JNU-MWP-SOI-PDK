@@ -22,12 +22,12 @@ def _probe():
 
     fixed_names = (
         "1550_crossing4", "1310_350nm_TE_temminator", "1550_500nm_TE_terminator",
-        "1310_Ybranch", "1550_Ybranch", "1550_PR_TM0_TE0",
+        "1310_Ybranch", "1550_Ybranch", "1550_PR_TM0-to-TE0", "1550_PR_50/50_TE0-to-TM0_TE-input",
     )
     for old_name in ("ebeam_crossing4", "ebeam_terminator_te1310",
                      "ebeam_terminator_te1550", "ebeam_y_1310", "ebeam_y_1550"):
         assert white.layout().cell(old_name) is None and black.layout().cell(old_name) is None
-    assert len([c for c in black.layout().top_cells() if c.name != "1550_PR"]) == 35
+    assert len([c for c in black.layout().top_cells() if c.name not in {"1550_PR", "1550_PR_TM0_TE0"}]) == 36
     assert not list(black.layout().pcell_names())
     assert black.layout().cell("Pcell_Waveguide_Bump") is None
     authorized = os.environ.get("JNU_EXPECT_WHITEBOX") == "1"
@@ -58,7 +58,7 @@ def _probe():
     assert labels["max_theta"] == ("最大弯曲角度" if chinese else "Maximum angle")
     result = {"whitebox": list(fixed_names) + ["Pcell_Waveguide_Bump"] if authorized
               else ["Pcell_Waveguide_Bump"],
-              "blackbox_count": 35,
+              "blackbox_count": 36,
               "language": "zh_CN" if chinese else "en", "ebeam_installed": False}
     Path(os.environ["JNU_SIX_REPORT"]).write_text(
         json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")

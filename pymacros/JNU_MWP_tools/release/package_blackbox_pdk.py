@@ -82,8 +82,7 @@ def _write_blackbox_pymacros_init(pymacros_dst):
         "PDK_ROOT = os.path.dirname(SCRIPT_DIR)\n"
         "if SCRIPT_DIR not in sys.path:\n"
         "    sys.path.insert(0, SCRIPT_DIR)\n"
-        "from JNU_MWP_tools.core.blackbox_label import TEXT_LAYER, insert_device_label
-from JNU_MWP_tools.core.pdk_identity import load_jnu_technology\n"
+        "from JNU_MWP_tools.core.pdk_identity import load_jnu_technology\n"
         "load_jnu_technology(PDK_ROOT)\n\n"
         "import JNULib_BlackBox  # 只加载黑盒器件库。\n"
     )
@@ -390,6 +389,8 @@ def _draw_blackbox_cell(src_cell, src_layout, dst_layout, target_name=None):
     _copy_pin_layer(src_cell, dst_cell, src_layout, dst_layout)
 
     devrec_index = dst_layout.layer(DEVREC_LAYER)
+    # 沿用已发布 GDS 的层写出顺序，避免仅因标注层注册时间变化而重发黑盒。
+    dst_layout.layer(TEXT_LAYER)
 
     body = _draw_port_straights(dst_cell, footprint)
     if not enclosure.empty() and (body + enclosure) != body:

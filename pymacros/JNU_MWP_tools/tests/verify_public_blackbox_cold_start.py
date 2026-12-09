@@ -21,12 +21,12 @@ def _probe():
     assert not list(black.layout().pcell_names())
     names = {
         "1550_crossing4", "1310_350nm_TE_temminator", "1550_500nm_TE_terminator",
-        "1310_Ybranch", "1550_Ybranch", "1550_PR_TM0_TE0",
+        "1310_Ybranch", "1550_Ybranch", "1550_PR_TM0-to-TE0", "1550_PR_50/50_TE0-to-TM0_TE-input",
     }
     for old_name in ("ebeam_crossing4", "ebeam_terminator_te1310",
                      "ebeam_terminator_te1550", "ebeam_y_1310", "ebeam_y_1550"):
         assert black.layout().cell(old_name) is None
-    assert len([c for c in black.layout().top_cells() if c.name != "1550_PR"]) == 35
+    assert len([c for c in black.layout().top_cells() if c.name not in {"1550_PR", "1550_PR_TM0_TE0"}]) == 36
     assert black.layout().cell("Pcell_Waveguide_Bump") is None
     for name in names:
         layout = pya.Layout()
@@ -34,7 +34,7 @@ def _probe():
         assert cell and not cell.is_pcell_variant()
         assert not cell.bbox(layout.layer(1, 0)).empty()
     Path(os.environ["JNU_BLACKBOX_COLD_REPORT"]).write_text(
-        json.dumps({"count": 32, "new_devices": sorted(names), "ebeam_installed": False},
+        json.dumps({"count": 36, "new_devices": sorted(names), "ebeam_installed": False},
                    indent=2), encoding="utf-8")
     print("JNU_BLACKBOX_COLD_START_OK")
 

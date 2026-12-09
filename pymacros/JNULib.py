@@ -83,11 +83,19 @@ class JNULib(pya.Library):
             print("%s: PCells ready; fixed whitebox GDS not installed." % LIBRARY_NAME)
             return
 
-        for filename in sorted(os.listdir(GDS_DIR)):
+        available = set(os.listdir(GDS_DIR))
+        preferred = {}
+        for old, new in RENAMED_FIXED_CELLS.items():
+            for stem in (new, old):
+                if stem + ".gds" in available:
+                    preferred.setdefault(new, stem)
+                    break
+
+        for filename in sorted(available):
             if not filename.lower().endswith(".gds"):
                 continue
             canonical = RENAMED_FIXED_CELLS.get(os.path.splitext(filename)[0])
-            if canonical and os.path.isfile(os.path.join(GDS_DIR, canonical + ".gds")):
+            if canonical and preferred[canonical] + ".gds" != filename:
                 continue
             fullpath = os.path.join(GDS_DIR, filename)
             temp = pya.Layout()

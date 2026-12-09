@@ -11,6 +11,8 @@ Updates are listed newest first. Historical dates follow Git commit dates in Bei
 
 ## 2026-12-09
 
+- Added `1550_PR_50/50_TE0-to-TM0_TE-input` and renamed `1550_PR_TM0_TE0` to `1550_PR_TM0-to-TE0`. Both previous device names still resolve in existing layouts.
+
 - Renamed the fixed device `1550_PR` to `1550_PR_TM0_TE0` in the whitebox, blackbox and scripting catalog. Existing layout references remain supported.
 
 - Blackbox replacement now recognizes static 95/5 splitters when GDS export changes PinRec or Text label size and alignment. Port coordinates, ratio labels, and geometry must still match.
