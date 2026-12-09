@@ -34,6 +34,7 @@ DEVREC_LAYER = pya.LayerInfo(68, 0)
 BLACKBOX_LAYER = pya.LayerInfo(998, 0)
 LIBRARY_DBU = 0.001
 RECIPROCAL_PR = "1550_PR_50/50_TE0-to-TM0_TE-input"
+PORT_STRAIGHT_LENGTH_UM = 0.2
 
 
 def _safe_remove_output(path):
@@ -329,8 +330,7 @@ def _copy_port_annotations(src_cell, dst_cell, src_layout, dst_layout, body):
 def _draw_port_straights(cell, footprint):
     """按原端口向内绘制直段，主体边界退到直段内端，连接坐标保持不变。"""
     layout = cell.layout()
-    length_um = 5.0 if cell.name == RECIPROCAL_PR else 0.2
-    length = max(1, int(round(length_um / layout.dbu)))
+    length = max(1, int(round(PORT_STRAIGHT_LENGTH_UM / layout.dbu)))
     left, bottom, right, top = footprint.left, footprint.bottom, footprint.right, footprint.top
     straights = []
     for shape in cell.shapes(layout.layer(PIN_LAYER)).each():

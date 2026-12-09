@@ -11,7 +11,7 @@ Updates are listed newest first. Historical dates follow Git commit dates in Bei
 
 ## 2026-12-09
 
-- Flattened the 50/50 TE-input PR, removed its taper parameter text, and extended both ports by 5 µm. Both libraries now list the TM0-to-TE0 PR only as `1550_PR_TM0-to-TE0`.
+- Flattened the 50/50 TE-input PR and removed its taper parameter text. Each whitebox end has a 5 µm straight extension. The blackbox shows a 0.2 µm straight extending inward from each corresponding facet. Both libraries now list the TM0-to-TE0 PR only as `1550_PR_TM0-to-TE0`.
 
 - The 50/50 PR now carries a reciprocity and shallow-etch note in both libraries, plus an author and date in the whitebox.
 
