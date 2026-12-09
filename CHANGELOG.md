@@ -5,11 +5,13 @@
 
 # 更新说明
 
-[返回 README](README.md) · [完整提交记录](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.15/)
+[返回 README](README.md) · [完整提交记录](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.16/)
 
 按更新日期倒序排列。历史日期采用 Git 提交日期（北京时间，UTC+8），同一天的相关改动合并说明；完整提交记录可查看每一次提交的内容与时间。
 
 ## 2026-12-09
+
+- V1.15 已通过 PR #18 合入 `main`，开发分支和 PDK 菜单版本更新至 V1.16。
 
 - 50/50 TE 输入 PR 展平为固定单元，移除 taper 参数文字。白盒两端各增加 5 µm 直波导，黑盒从对应端面向内各显示 0.2 µm 接口直段。白盒和黑盒器件列表只保留 `1550_PR_TM0-to-TE0`。
 

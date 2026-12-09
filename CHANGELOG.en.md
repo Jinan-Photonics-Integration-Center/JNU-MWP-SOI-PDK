@@ -5,11 +5,13 @@
 
 # Changelog
 
-[Back to README](README.en.md) · [Full commit history](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.15/)
+[Back to README](README.en.md) · [Full commit history](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.16/)
 
 Updates are listed newest first. Historical dates follow Git commit dates in Beijing time (UTC+8). Related changes on the same day are grouped; the full commit history shows the content and timestamp of every commit.
 
 ## 2026-12-09
+
+- Merged V1.15 into `main` via PR #18 and advanced the development branch and PDK menu to V1.16.
 
 - Flattened the 50/50 TE-input PR and removed its taper parameter text. Each whitebox end has a 5 µm straight extension. The blackbox shows a 0.2 µm straight extending inward from each corresponding facet. Both libraries now list the TM0-to-TE0 PR only as `1550_PR_TM0-to-TE0`.
 
