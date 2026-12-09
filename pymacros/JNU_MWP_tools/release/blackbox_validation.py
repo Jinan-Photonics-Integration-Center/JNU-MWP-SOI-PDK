@@ -43,7 +43,8 @@ def verify_port_straights(cell, layout):
                           and s.right == x + other_half and s.top == body.bottom), None)
         assert match is not None, (cell.name, str(path))
         length = match.width() if dx else match.height()
-        assert abs(length * layout.dbu - 0.2) < 1e-9, cell.name
+        expected = 5.0 if cell.name == "1550_PR_50/50_TE0-to-TM0_TE-input" else 0.2
+        assert abs(length * layout.dbu - expected) < 1e-9, cell.name
         assert (pya.Region(match) & pya.Region(body)).is_empty(), cell.name
         remaining.remove(match)
     assert not remaining, cell.name

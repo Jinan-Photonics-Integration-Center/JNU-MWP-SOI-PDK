@@ -22,12 +22,13 @@ def _probe():
 
     fixed_names = (
         "1550_crossing4", "1310_350nm_TE_temminator", "1550_500nm_TE_terminator",
-        "1310_Ybranch", "1550_Ybranch", "1550_PR_TM0_TE0", "1550_PR_50/50_TE0-to-TM0_TE-input",
+        "1310_Ybranch", "1550_Ybranch", "1550_PR_TM0-to-TE0", "1550_PR_50/50_TE0-to-TM0_TE-input",
     )
     for old_name in ("ebeam_crossing4", "ebeam_terminator_te1310",
                      "ebeam_terminator_te1550", "ebeam_y_1310", "ebeam_y_1550"):
         assert white.layout().cell(old_name) is None and black.layout().cell(old_name) is None
-    assert len([c for c in black.layout().top_cells() if c.name != "1550_PR_TM0-to-TE0"]) == 36
+    assert len(black.layout().top_cells()) == 36
+    assert black.layout().cell("1550_PR_TM0_TE0") is None
     assert not list(black.layout().pcell_names())
     assert black.layout().cell("Pcell_Waveguide_Bump") is None
     authorized = os.environ.get("JNU_EXPECT_WHITEBOX") == "1"

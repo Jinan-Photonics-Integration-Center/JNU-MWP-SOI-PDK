@@ -19,7 +19,7 @@ from JNU_MWP_tools.release.blackbox_validation import OPTICAL_SWITCHES, verify_p
 
 # 白盒里确有标注的器件；没有源标注的器件不推断偏振和比例。
 PORT_ANNOTATIONS = {
-    "1550_PR_TM0_TE0": {"TM0": "opt1", "TE0": "opt2"},
+    "1550_PR_TM0-to-TE0": {"TM0": "opt1", "TE0": "opt2"},
     "1310_90/10_splitter": {"100%": "opt1", "10%": "opt2", "90%": "opt3"},
     "1310_PBS": {"In": "opt1", "TE": "opt3", "TM": "opt4"},
     "1310_PR": {"In": "opt1", "out": "opt2"},
@@ -73,7 +73,7 @@ def main():
     assert len(names) == 36, "黑盒器件数应为 36 个：%d" % len(names)
     assert {
         "1550_crossing4", "1310_350nm_TE_temminator", "1550_500nm_TE_terminator",
-        "1310_Ybranch", "1550_Ybranch", "1550_PR_TM0_TE0", "1550_PR_50/50_TE0-to-TM0_TE-input",
+        "1310_Ybranch", "1550_Ybranch", "1550_PR_TM0-to-TE0", "1550_PR_50/50_TE0-to-TM0_TE-input",
     } <= names
     assert not any(name.startswith("Pcell_") for name in names)
     assert "1550_2um_TE_terminator" in names
@@ -87,6 +87,7 @@ def main():
     library = pya.Library.library_by_name("JNULib_BlackBox")
     assert library is not None
     assert library.layout().cell("1550_PR") is None
+    assert library.layout().cell("1550_PR_TM0_TE0") is None
     assert not list(library.layout().pcell_names())
     for name in names:
         registered = library.layout().cell(name)
@@ -132,7 +133,7 @@ def main():
             disk_region = pya.Region(disk.top_cell().begin_shapes_rec(disk.layer(*layer)))
             placed_region = pya.Region(instance_cell.begin_shapes_rec(target.layer(*layer)))
             assert (disk_region ^ placed_region).is_empty(), (name, layer)
-    print("PASS: %d blackboxes load and instantiate; Si contains only 0.2 um port straights touching the BlackBox body." % len(names))
+    print("PASS: %d blackboxes load and instantiate; Si port straights have the expected lengths and touch the BlackBox body." % len(names))
 
 
 if __name__ == "__main__":

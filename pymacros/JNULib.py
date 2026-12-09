@@ -122,10 +122,6 @@ class JNULib(pya.Library):
                         and cell.bbox_per_layer(temp.layer(998, 0)).empty()):
                     self.loaded_whiteboxes.add(name)
 
-        for old, new in RENAMED_FIXED_CELLS.items():
-            if new in self.loaded_whiteboxes:
-                ly.create_cell(old).copy_tree(ly.cell(new))
-
     def _register_pcells(self, ly):
         """注册需要出现在 Library 面板中的 PCell。"""
 

@@ -5,6 +5,7 @@ import re
 
 import pya
 
+from JNU_MWP_tools.core.blackbox_label import insert_device_label
 from JNU_MWP_tools.core.public_ebeam_cells import RENAMED_FIXED_CELLS
 
 TITLE = "黑盒替换为白盒 / Replace Blackboxes with Whiteboxes"
@@ -40,9 +41,20 @@ def _isolated(cell, dbu):
     return layout
 
 
-def _matches_static(cell, reference, dbu):
+def _matches_static(cell, reference, dbu, legacy_name=None):
     a = _isolated(cell, dbu)
     b = _isolated(reference, dbu)
+    if legacy_name:
+        # 只在比较副本中恢复旧 PR 的中心字形，库中只注册正式器件。
+        root = b.top_cell()
+        root.prune_subcells(-1)
+        labels = root.shapes(b.layer(10, 0))
+        for shape in list(labels.each(pya.Shapes.STexts)):
+            if shape.text.string == reference.name + " (black box)":
+                shape.delete()
+        root.name = legacy_name
+        insert_device_label(root, root.bbox_per_layer(b.layer(998, 0)))
+        root.name = "DEVICE"
     diff = pya.LayoutDiff
     flags = diff.SmartCellMapping | diff.NoLayerNames | diff.BoxesAsPolygons | diff.NoTextDetails
     return diff().compare(a.top_cell(), b.top_cell(), flags)
@@ -62,7 +74,8 @@ def replace_in_view(view):
     missing = set()
     for cell in layout.each_cell():
         name = cell.basic_name() if cell.is_proxy() else re.sub(r"\$\d+$", "", cell.name)
-        if name not in destinations:
+        canonical = RENAMED_FIXED_CELLS.get(name, name)
+        if canonical not in destinations:
             continue
         instances = []
         if cell.is_library_cell() and cell.library().id() == black.id():
@@ -71,13 +84,13 @@ def replace_in_view(view):
             if not instances:
                 continue
         elif not cell.is_proxy() and marker is not None and not cell.shapes(marker).is_empty():
-            reference = black.layout().cell(name)
-            if reference is None or not _matches_static(cell, reference, layout.dbu):
+            reference = black.layout().cell(canonical)
+            if reference is None or not _matches_static(
+                    cell, reference, layout.dbu, name if name != canonical else None):
                 continue
         else:
             continue
-        white = destinations[name]
-        canonical = RENAMED_FIXED_CELLS.get(name, name)
+        white = destinations[canonical]
         source = white.layout().cell(canonical) if white else None
         if source is None or canonical not in white.loaded_whiteboxes:
             missing.add(name)

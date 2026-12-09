@@ -33,7 +33,7 @@ PIN_LAYER = pya.LayerInfo(1, 10)
 DEVREC_LAYER = pya.LayerInfo(68, 0)
 BLACKBOX_LAYER = pya.LayerInfo(998, 0)
 LIBRARY_DBU = 0.001
-PORT_STRAIGHT_LENGTH_UM = 0.2
+RECIPROCAL_PR = "1550_PR_50/50_TE0-to-TM0_TE-input"
 
 
 def _safe_remove_output(path):
@@ -301,7 +301,7 @@ def _copy_port_annotations(src_cell, dst_cell, src_layout, dst_layout, body):
         if shape.is_text():
             text = shape.text.transformed(iterator.itrans())
             # 此器件的公开工艺说明保留白盒中的位置和字号，不吸附到光端口。
-            if (dst_cell.name == "1550_PR_50/50_TE0-to-TM0_TE-input"
+            if (dst_cell.name == RECIPROCAL_PR
                     and text.string == "Reciprocal device, 70nm-shallow-etch"):
                 dst_cell.shapes(dst_layout.layer(TEXT_LAYER)).insert(
                     _scale_text(text, src_layout.dbu, dst_layout.dbu))
@@ -329,7 +329,8 @@ def _copy_port_annotations(src_cell, dst_cell, src_layout, dst_layout, body):
 def _draw_port_straights(cell, footprint):
     """按原端口向内绘制直段，主体边界退到直段内端，连接坐标保持不变。"""
     layout = cell.layout()
-    length = max(1, int(round(PORT_STRAIGHT_LENGTH_UM / layout.dbu)))
+    length_um = 5.0 if cell.name == RECIPROCAL_PR else 0.2
+    length = max(1, int(round(length_um / layout.dbu)))
     left, bottom, right, top = footprint.left, footprint.bottom, footprint.right, footprint.top
     straights = []
     for shape in cell.shapes(layout.layer(PIN_LAYER)).each():
@@ -419,6 +420,9 @@ def _draw_blackbox_cell(src_cell, src_layout, dst_layout, target_name=None):
                 iterator.next()
 
     insert_device_label(dst_cell, body)
+    if dst_cell.name == RECIPROCAL_PR:
+        # 将 Basic.TEXT 字形固化到顶层，独立 GDS 不依赖 PCell。
+        dst_cell.flatten(-1, True)
 
 
 def _generate_blackbox_gds(package_root):
