@@ -22,8 +22,19 @@ def _isolated(cell, dbu):
     root = layout.create_cell("DEVICE")
     root.copy_tree(cell)
     for layer in layout.layer_indices():
+        info = layout.get_info(layer)
         if root.bbox_per_layer(layer).empty():
             layout.delete_layer(layer)
+        elif (info.layer, info.datatype) in ((1, 10), (10, 0)):
+            # GDS 往返可能重写标签字号和对齐方式。仅在比较副本中归一化，
+            # 保留文字内容、锚点、旋转镜像，以及同层的端口 Path 和字形多边形。
+            for cell in layout.each_cell():
+                for shape in list(cell.shapes(layer).each(pya.Shapes.STexts)):
+                    text = shape.text
+                    text.size = 0
+                    text.halign = pya.Text.NoHAlign
+                    text.valign = pya.Text.NoVAlign
+                    shape.text = text
     return layout
 
 

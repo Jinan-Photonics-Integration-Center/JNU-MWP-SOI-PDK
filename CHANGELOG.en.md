@@ -9,6 +9,10 @@
 
 Updates are listed newest first. Historical dates follow Git commit dates in Beijing time (UTC+8). Related changes on the same day are grouped; the full commit history shows the content and timestamp of every commit.
 
+## 2026-12-09
+
+- Blackbox replacement now recognizes static 95/5 splitters when GDS export changes PinRec or Text label size and alignment. Port coordinates, ratio labels, and geometry must still match.
+
 ## 2026-12-08
 
 - Merged V1.14 into `main` via PR #16 and advanced the development branch and PDK menu to V1.15.
