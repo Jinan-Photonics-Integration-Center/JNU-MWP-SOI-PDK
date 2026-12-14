@@ -11,6 +11,8 @@ Updates are listed newest first. Historical dates follow Git commit dates in Bei
 
 ## 2026-12-14 · V1.17 development
 
+- The local MCP server can now preview GDS by cell, layer and region, sum waveguide lengths by width, and run native KLayout DRC with marker locations and a full report.
+
 - Merged V1.16 into `main` via [PR #19](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/pull/19). The development branch and PDK menu now use V1.17.
 
 ## 2026-12-14 · V1.16 device libraries and local MCP

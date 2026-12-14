@@ -56,7 +56,7 @@ Copy these prompts into an AI agent **that can access local files and run comman
 
 ## Features and user guide
 
-The optional [local MCP server](docs/SOI_MCP.md) lets Codex find devices, connect named ports, and generate GDS files.
+The optional [local MCP server](docs/SOI_MCP.md) lets Codex find devices, connect named ports, generate and preview GDS files, measure waveguide lengths, and run native KLayout DRC.
 
 **Click any card below to open its section in the [detailed user guide](docs/USER_GUIDE.md#english-user-guide).**
 

@@ -11,6 +11,8 @@
 
 ## 2026-12-14 · V1.17 开发版
 
+- 本地 MCP 新增按单元、图层和区域预览 GDS，按宽度统计波导长度，以及调用 KLayout 原生 DRC 生成带标记位置的检查报告。
+
 - V1.16 已通过 [PR #19](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/pull/19) 合入 `main`。开发分支和 PDK 菜单版本已更新至 V1.17。
 
 ## 2026-12-14 · V1.16 器件库分类与本地 MCP

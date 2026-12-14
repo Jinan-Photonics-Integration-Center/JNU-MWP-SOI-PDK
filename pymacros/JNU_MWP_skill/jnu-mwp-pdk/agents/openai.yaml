@@ -1,7 +1,7 @@
 interface:
   display_name: "JNU_MWP_PDK"
   short_description: "Use JNU SOI MCP for layouts and maintain the KLayout PDK."
-  default_prompt: "Use $jnu-mwp-pdk and the jnu_soi MCP tools for SOI device queries and new GDS layouts. Follow the PDK workflows for development, verification and packaging."
+  default_prompt: "Use $jnu-mwp-pdk and jnu_soi MCP for SOI device queries, layout generation, GDS previews, waveguide lengths and native DRC. Follow the PDK workflows for development, verification and packaging."
 policy:
   allow_implicit_invocation: true
 

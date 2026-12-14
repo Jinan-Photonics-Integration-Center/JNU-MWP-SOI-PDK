@@ -13,6 +13,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pymacros"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import pya
 
@@ -338,9 +339,13 @@ if __name__ == "__main__":
     directory = Path(os.environ["JNU_MCP_JOB"])
     try:
         job = json.loads((directory / "request.json").read_text(encoding="utf-8"))
-        handler = {"list_components": _list_components, "get_component_info": _component_info,
-                   "build_layout": _build_layout}[job["tool"]]
-        result = handler(**job["args"])
+        if job["tool"] in ("preview_layout", "measure_waveguide_length", "run_drc"):
+            from _analysis import analyze
+            result = analyze(directory, job["tool"], **job["args"])
+        else:
+            handler = {"list_components": _list_components, "get_component_info": _component_info,
+                       "build_layout": _build_layout}[job["tool"]]
+            result = handler(**job["args"])
         result.update(pdk_version=PDK_VERSION, technology=TECHNOLOGY_NAME, units="um")
         response = json.dumps(result, allow_nan=False)
     except Exception as exc:

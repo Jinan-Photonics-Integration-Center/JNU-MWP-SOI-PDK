@@ -56,7 +56,7 @@
 
 ## 功能与使用说明
 
-可选安装[本地 MCP 服务](docs/SOI_MCP.md)，让 Codex 查询器件、按端口连线并生成 GDS。
+可选安装[本地 MCP 服务](docs/SOI_MCP.md)，让 Codex 查询器件、按端口连线、生成和预览 GDS、计算波导长度并运行 KLayout 原生 DRC。
 
 **点击下方任意功能框，进入[详细使用说明](docs/USER_GUIDE.md#中文使用说明)的对应章节。** 以下菜单路径以默认 English 界面为例；切换为简体中文后，菜单名称会随之翻译。
 

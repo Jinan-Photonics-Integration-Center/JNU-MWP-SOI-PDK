@@ -1,6 +1,6 @@
 ---
 name: jnu-mwp-pdk
-description: Use for JNU SOI device, PCell and port queries or new GDS layouts via the jnu_soi MCP server, and for developing, verifying or packaging the JNU_MWP_PDK KLayout photonic PDK.
+description: Use the jnu_soi MCP server for SOI component queries, GDS design and preview, waveguide lengths and native DRC. Also use for developing, verifying or packaging the JNU_MWP_PDK KLayout photonic PDK.
 ---
 
 # JNU_MWP_PDK Skill
@@ -16,7 +16,7 @@ description: Use for JNU SOI device, PCell and port queries or new GDS layouts v
 - Installed whitebox directory: `C:\Users\zjy\KLayout\salt\JNU-MWP-SOI-PDK\pymacros\JNU_MWP_gds`
 - Blackbox output: `C:\Users\zjy\Desktop\JNU_MWP_PDK_blackbox_v1.1`
 
-## SOI 器件查询与新建版图
+## SOI 器件查询、绘图与 GDS 分析
 
 通过本地 MCP 服务 `jnu_soi` 调用下列工具。按任务需要选择步骤，纯查询不生成 GDS。不要调用已移除的版图脚本接口，也不要直接运行 MCP 内部工作进程。
 
@@ -24,7 +24,11 @@ description: Use for JNU SOI device, PCell and port queries or new GDS layouts v
 2. `get_component_info` 读取可编辑参数和局部端口。指定 PCell 尺寸时传入实际 `parameters`，按放置变换计算顶层端口坐标与朝向。
 3. `build_layout` 一次提交完整的 `operations`。其中 `place`、`connect`、`waveguide` 是操作类型。按返回的 `gds` 路径交付，保留自动生成的版本号。出图成功不代表已运行 DRC。
 
-参数示例和工具不可用时的处理见 [MCP 调用流程](references/workflows.md#soi-mcp)。现有版图编辑、原生 DRC、PDK 源码开发和回归仍使用各自的 KLayout 工作流。
+4. `preview_layout` 渲染已保存的 GDS。可选 `cell`、`layers` 和 `box_um`。私有几何默认使用 `inline:false`，仅交付本地图片路径。
+5. `measure_waveguide_length` 统计指定单元层级内已识别的波导。报告几何总长、分宽度小计和排除项，区分多分支总和、单路长度和光程。
+6. `run_drc` 对磁盘 GDS 的指定单元运行原生规则。报告标记总数、分类、位置和 `report` 路径。只有实际返回 `passed:true` 才可报告本次 DRC 通过。
+
+分析时直接传入已有文件或出图返回的 `gds`。不为检查而重建版图。参数示例和异常处理见 [MCP 调用流程](references/workflows.md#soi-mcp)。未保存的窗口内容、现有版图编辑、PDK 源码开发和回归仍使用各自的 KLayout 工作流。
 
 ## Core Rules
 
