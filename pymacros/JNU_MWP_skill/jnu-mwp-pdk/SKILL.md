@@ -1,6 +1,6 @@
 ---
 name: jnu-mwp-pdk
-description: Use when developing, verifying, or packaging the JNU_MWP_PDK KLayout photonic PDK.
+description: Use for JNU SOI device, PCell and port queries or new GDS layouts via the jnu_soi MCP server, and for developing, verifying or packaging the JNU_MWP_PDK KLayout photonic PDK.
 ---
 
 # JNU_MWP_PDK Skill
@@ -16,11 +16,21 @@ description: Use when developing, verifying, or packaging the JNU_MWP_PDK KLayou
 - Installed whitebox directory: `C:\Users\zjy\KLayout\salt\JNU-MWP-SOI-PDK\pymacros\JNU_MWP_gds`
 - Blackbox output: `C:\Users\zjy\Desktop\JNU_MWP_PDK_blackbox_v1.1`
 
+## SOI 器件查询与新建版图
+
+通过本地 MCP 服务 `jnu_soi` 调用下列工具。按任务需要选择步骤，纯查询不生成 GDS。不要调用已移除的版图脚本接口，也不要直接运行 MCP 内部工作进程。
+
+1. `list_components` 按波段和器件类型查找可用的注册库名与器件短名。黑盒只用于占位，白盒以本机已授权且服务实际列出的库为准。
+2. `get_component_info` 读取可编辑参数和局部端口。指定 PCell 尺寸时传入实际 `parameters`，按放置变换计算顶层端口坐标与朝向。
+3. `build_layout` 一次提交完整的 `operations`。其中 `place`、`connect`、`waveguide` 是操作类型。按返回的 `gds` 路径交付，保留自动生成的版本号。出图成功不代表已运行 DRC。
+
+参数示例和工具不可用时的处理见 [MCP 调用流程](references/workflows.md#soi-mcp)。现有版图编辑、原生 DRC、PDK 源码开发和回归仍使用各自的 KLayout 工作流。
+
 ## Core Rules
 
 - 新增或修改的代码注释使用中文，并保留现有 UTF-8 文件头。文件抬头的 `# 时间: YYYY-MM` 必须更新为修改时的年月份（例：`# 时间: 2026-07`），不允许沿用旧的创建月份。
 - 代码注释描述几何、数据流和识别规则，不使用用户截图中的颜色/框选标记，也不以“参考某项目”代替实现原理；仅在说明真实兼容接口时保留外部工具名称。
-- `bend_90deg.py` 是 Circular、Bezier、Euler 90° 弯曲点列的唯一规范源；其他模块只调用其公共 API。
+- `bend_90deg.py` 是 Circular、Bezier、Euler 90° 弯曲点列的唯一规范源。其他模块统一调用其中的公共函数。
 - 公共 Bend 保持 `(0,0) -> (R,R)`，首末分别包含严格 10 nm 水平、垂直直段；`dbu=0.001 um` 时必须是 10 DBU。
 - Euler 的实际几何半径统一取 `euler_Reff(Rmax,Rmin)`；隐藏的普通 radius 仅用于旧布局兼容。
 - 所有 `points_per_90` / `npoints` 只读并自动计算；全部 PCell 必须先声明所有可编辑参数，再声明全部只读参数，确保设置面板的只读区位于最下方；只读参数名称以 ` [uneditable]` 结尾，浮点派生值显示三位小数。
@@ -65,7 +75,7 @@ description: Use when developing, verifying, or packaging the JNU_MWP_PDK KLayou
 - Technology 注册名为 `JNU_MWP_SOI_PDK`，顶部菜单显示 `JNU_MWP_SOI_PDK V<版本号>`（当前 V1.16）；名称与版本统一维护在 `core/pdk_identity.py`。启动与菜单重载自动迁移旧 `JNU_MWP_PDK` 技术、默认选择、最近文件技术字段和原 JNU 桥接库关联。菜单内部路径与 Action ID 保持稳定，保留已有快捷键。Salt 包、安装目录、`.lyt` 文件名、canonical skill 路径和黑盒输出目录继续使用工程名 `JNU_MWP_PDK`；保持分类注册名稳定。
 - 功能子菜单与动作标题统一同行显示“中文 / English”，不通过 Language 子菜单切换；重载旧菜单时移除旧语言入口，保持稳定 Action ID、内部菜单路径及用户快捷键。菜单双语显示不要求同时改写参数对话框原有的语言行为。
 - SOI 从 V1.16 起由 `core/component_libraries.py` 统一映射。授权白盒 `JNULib_1550`、`JNULib_1310` 和公开黑盒 `JNULib_BlackBox_1550`、`JNULib_BlackBox_1310` 在下拉框都显示 `JNULib`，通过说明区分波段与黑白盒。公开 `JNULib_Pcell` 独立注册，下拉框同样显示 `JNULib`，说明为 `Pcell components`。禁止注册旧库入口，禁止把显示名当作库身份。
-- 仅在注册时移除波段或 Pcell 前缀，保留完整源文件名、源顶层及中心标注。双波段器件在两个库均使用 `3.2um-MFD_TE_edge_coupler_dual_band`。相同短名以波段和库身份区分，静态黑盒需额外核对几何。脚本兼容入口为 `Layout.place` 和 `catalog`。原生 API 用注册名及短名。
+- 仅在注册时移除波段或 Pcell 前缀，保留完整源文件名、源顶层及中心标注。双波段器件在两个库均使用 `3.2um-MFD_TE_edge_coupler_dual_band`。相同短名以波段和库身份区分，静态黑盒需额外核对几何。本地 MCP 和 KLayout 原生调用均用注册名及短名。
 - 分类变更需分别在公开和授权 KLayout 环境运行 `tests/verify_library_identity_regression.py`，验证 GDS 重开、替换、界面显示和热重载。旧版图只用副本检查 Defunct。公告在 `actions/startup_update.py` 按唯一标识持久化，后续独立公告换标识，热重载不重复弹出。
 - 各分类的说明栏版本从 `core/pdk_identity.py` 的 `PDK_VERSION` 读取，随 SOI PDK 菜单版本同步；库注册名保持稳定。
 - 当前安装仅使用 `JNU_MWP_PDK.lyt`，仓库根目录不再维护 `tech/` 副本；技术及图层由包内启动宏注册。该配置必须保持可搬运：`base-path` 与 `original-base-path` 为空，`layer-properties_file` 为同目录相对路径 `layers.lyp`。运行时代码只可由 `__file__` 推导安装位置，禁止写入 `C:/Users/zjy/...` 等作者机器绝对路径；备用黑盒打包工具生成的 `.lyt` 同样遵守此规则。

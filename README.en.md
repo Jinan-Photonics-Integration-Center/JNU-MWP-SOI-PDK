@@ -17,7 +17,7 @@ A KLayout silicon photonics PDK from the Photonics Integration Research Center, 
 
 Choose **JNULib** by wavelength and type. The 1550nm group contains 26 devices and the 1310nm group contains 11. The public groups say **black-box**. Installing the authorized whiteboxes adds two more groups. Both bands share one dual-band edge coupler GDS. Choose the **JNULib** entry marked **Pcell components** for ten parametric devices.
 
-Device names omit wavelength and Pcell prefixes. Select the correct band for `PBS`. The 1310nm device has four optical ports and the 1550nm device has three. Scripts use the [registered library names](docs/SOI_LAYOUT_API.md).
+Device names omit wavelength and Pcell prefixes. Select the correct band for `PBS`. The 1310nm device has four optical ports and the 1550nm device has three.
 
 **Back up your layout before upgrading.** Old references may become Defunct or go missing. Use an AI agent to migrate a copy, then verify ports, connectivity and layout integrity. Select “Do not show this notice again” to dismiss this release’s startup notice permanently.
 
@@ -56,7 +56,7 @@ Copy these prompts into an AI agent **that can access local files and run comman
 
 ## Features and user guide
 
-For AI-assisted or scripted layout, see the [JNU SOI layout API](docs/SOI_LAYOUT_API.md) to discover devices, connect named ports, and export GDS.
+The optional [local MCP server](docs/SOI_MCP.md) lets Codex find devices, connect named ports, and generate GDS files.
 
 **Click any card below to open its section in the [detailed user guide](docs/USER_GUIDE.md#english-user-guide).**
 

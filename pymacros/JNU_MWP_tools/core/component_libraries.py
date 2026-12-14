@@ -31,19 +31,6 @@ def source_name(band, name):
     return DUAL_SOURCE if name == DUAL_NAME else band + "_" + name
 
 
-def resolve_device(library, name):
-    """兼容脚本旧的库名与全名组合，禁止按短名猜测波段。"""
-    if library == "JNULib" and name.startswith("Pcell_"):
-        return PCELL_LIBRARY, name[6:]
-    if library in ("JNULib", "JNULib_BlackBox"):
-        targets = fixed_targets(name)
-        if not targets:
-            raise ValueError(f"Specify a wavelength or Pcell_ prefix for {library}/{name}")
-        band, short = targets[0]
-        return (WHITE if library == "JNULib" else BLACK)[band], short
-    return library, name
-
-
 def remove_libraries(names):
     for lib_id in list(pya.Library.library_ids()):
         lib = pya.Library.library_by_id(lib_id)

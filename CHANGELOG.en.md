@@ -9,10 +9,12 @@
 
 Updates are listed newest first. Historical dates follow Git commit dates in Beijing time (UTC+8). Related changes on the same day are grouped; the full commit history shows the content and timestamp of every commit.
 
-## 2026-12-14 · V1.16 device libraries
+## 2026-12-14 · V1.16 device libraries and local MCP
+
+- Added a [local MCP server](docs/SOI_MCP.md) for device discovery, port and parameter lookup, and versioned GDS generation. The Python layout API and JSON command-line entry point have been removed. Existing scripts need migration.
 
 - Whiteboxes and blackboxes now have separate 1550nm and 1310nm groups. Each dropdown entry shows JNULib followed by its band and type. The ten parametric devices appear under JNULib with the description Pcell components. Their registered library name is `JNULib_Pcell`.
-- New placements use short names. Source GDS files, blackbox labels and legacy script arguments are preserved. Replacement checks library identity and band, with geometry matching for static copies.
+- New placements use short names. Source GDS files and blackbox labels are preserved. Replacement checks library identity and band, with geometry matching for static copies.
 - Added a bilingual startup notice with a per-release opt-out. Back up older layouts before migrating Defunct references and verify connections afterward.
 
 ## 2026-12-09

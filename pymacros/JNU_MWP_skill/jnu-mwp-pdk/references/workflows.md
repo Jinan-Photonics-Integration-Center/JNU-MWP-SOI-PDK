@@ -1,5 +1,28 @@
 # JNU_MWP_PDK Workflows
 
+## SOI MCP
+
+在当前客户端查找 `jnu_soi` 的工具。若 Codex 当前会话未列出工具，先用 `codex mcp get jnu_soi` 检查注册和启动参数，再按 PDK 根目录的 `docs/SOI_MCP.md` 排查。注册成功后需确认客户端实际能发现工具。只在需要定位 MCP 服务问题时检查服务配置。
+
+查询示例：向 `list_components` 传入 `{"query":"PBS"}`，按波段选取返回的库名。向 `get_component_info` 传入 `{"library":"JNULib_BlackBox_1550","name":"PBS"}` 获取 1550 nm 黑盒的局部端口。对 PCell 使用 `JNULib_Pcell` 和实际参数，区分器件默认值与当前变体的端口。
+
+新建版图时，以下内容是单次 `build_layout` 的工具参数示例。坐标、线宽和半径均以 µm 为单位。
+
+```json
+{
+  "output_name": "SOI_LINK",
+  "top": "SOI_LINK",
+  "operations": [
+    {"op":"place","id":"a","library":"JNULib_Pcell","name":"Straight_Waveguide","at":[0,0],"parameters":{"length":30,"width":0.5}},
+    {"op":"place","id":"b","library":"JNULib_Pcell","name":"Straight_Waveguide","at":[150,60],"parameters":{"length":30,"width":0.5}},
+    {"op":"connect","start":["a","opt2"],"end":["b","opt1"],"via":[[80,0],[80,60]],"radius":20,"bend_type":"Bezier"}
+  ]
+}
+```
+
+- `connect` 仅连接等宽端口，`via` 只写中间曼哈顿拐点。宽度不同需显式放置 Taper。独立波导用 `waveguide`，传完整的 `points` 和 `width`。服务不自动避障。
+- `output_name` 仅填文件基名，省略路径、版本号和扩展名。每次调用独立建图，按报错的操作序号修正后重新提交完整方案。用返回的 `instances` 核对顶层端口，按 `gds` 返回实际文件路径。
+
 ## Merge and Next Development Version
 
 - 固定器件修改涉及两个仓库时，先推送 Library main 的白盒及元数据，再推送 PDK 开发分支的映射、重新生成的黑盒及验收；两边完成后才合并 PDK。文件名、顶层名和库显示名一起核对，本机已安装白盒也应同步，遇到用户手动修改须先保留备份。

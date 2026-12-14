@@ -1,27 +1,32 @@
 # -*- coding: utf-8 -*-
 # 时间: 2026-12
 
-"""JNU SOI PDK 的脚本接口。公开坐标、尺寸及端口宽度均以 µm 表示。"""
+"""本地 MCP 的 KLayout 批处理进程。坐标、尺寸及端口宽度均以 µm 表示。"""
 
 from dataclasses import dataclass
 import importlib
+import json
 import math
 import os
 from pathlib import Path
+import sys
 import tempfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pymacros"))
 
 import pya
 
 from JNU_MWP_tools.actions import path_to_waveguide as waveguide
 from JNU_MWP_tools.core.component_libraries import (
-    BLACK, WHITE, PCELL_LIBRARY, resolve_device, source_name,
+    BLACK, WHITE, PCELL_LIBRARY,
 )
 from JNU_MWP_tools.core.common import PIN_LAYER
 from JNU_MWP_tools.core.internal_waveguide_registry import ensure_internal_waveguide_pcells
 from JNU_MWP_tools.core.pdk_identity import PDK_VERSION, TECHNOLOGY_NAME
 
-API_VERSION = 1
-_LIBRARIES = (*WHITE.values(), PCELL_LIBRARY, *BLACK.values())
+_LIBRARIES = (PCELL_LIBRARY, *BLACK.values())
+if os.environ.get("JNU_MCP_WHITEBOXES") == "1":
+    _LIBRARIES += tuple(WHITE.values())
 
 
 def _library(name, *, optional=False):
@@ -127,55 +132,35 @@ def _json_value(value):
     return f"{value.layer}/{value.datatype}" if isinstance(value, pya.LayerInfo) else value
 
 
-def _legacy_catalog(name):
-    """显式请求旧库目录时，聚合同一类器件并恢复带前缀的键。"""
-    result = {"fixed": {}, "pcells": {}}
-    bands = BLACK if name == "JNULib_BlackBox" else WHITE
-    for band, library in bands.items():
-        if _library(library, optional=True) is None:
-            continue
-        for short, ports in catalog([library])["libraries"][library]["fixed"].items():
-            result["fixed"][source_name(band, short)] = ports
-    if name == "JNULib":
-        pcells = catalog([PCELL_LIBRARY])["libraries"][PCELL_LIBRARY]["pcells"]
-        result["pcells"] = {"Pcell_" + short: params for short, params in pcells.items()}
-    return result
-
-
-class _LibraryCatalog(dict):
-    """旧脚本按键索引时提供兼容视图，不在迭代及 JSON 导出时重复列出。"""
-    def __missing__(self, key):
-        if key in ("JNULib", "JNULib_BlackBox"):
-            return _legacy_catalog(key)
-        raise KeyError(key)
-
-
-def catalog(libraries=None):
-    """返回可序列化的器件目录、固定器件端口及 PCell 可编辑参数。"""
-    entries = _LibraryCatalog() if libraries is None else {}
-    for name in (_LIBRARIES if libraries is None else libraries):
-        if name in ("JNULib", "JNULib_BlackBox"):
-            entries[name] = _legacy_catalog(name)
-            continue
-        lib = _library(name, optional=libraries is None)
+def _list_components(library, query):
+    entries = {}
+    for name in ([library] if library else _LIBRARIES):
+        lib = _library(name, optional=not library)
         if lib is None:
             continue
-        entries[name] = {
-            "fixed": {cell.name: [port.__dict__ for port in _ports(cell)]
-                      for cell in sorted(lib.top_cells(), key=lambda c: c.name)
-                      if not cell.is_pcell_variant()},
-            "pcells": {cell_name: {
-                param.name: {"default": _json_value(param.default),
-                             "choices": [_json_value(value) for value in param.choice_values()],
-                             "description": param.description}
-                for param in _editable(lib, cell_name).values()
-            } for cell_name in sorted(lib.pcell_names())},
-        }
-    return {"api_version": API_VERSION, "pdk_version": PDK_VERSION,
-            "technology": TECHNOLOGY_NAME, "units": "um", "libraries": entries}
+        names = list(lib.pcell_names()) if name == PCELL_LIBRARY else [
+            cell.name for cell in lib.top_cells() if not cell.is_pcell_variant()]
+        entries[name] = sorted(n for n in names if query.casefold() in n.casefold())
+    return {"libraries": entries}
 
 
-class Layout:
+def _component_info(library, name, parameters):
+    design = _Design()
+    inst = design.place("device", name, library=library, parameters=parameters)
+    bbox = inst.dbbox()
+    return {
+        "library": library, "name": name,
+        "bbox_um": [bbox.left, bbox.bottom, bbox.right, bbox.top],
+        "ports": [p.__dict__ for p in design.ports("device")],
+        "parameters": {
+            p.name: {"default": _json_value(p.default), "description": p.description,
+                     "choices": [_json_value(v) for v in p.choice_values()]}
+            for p in _editable(_library(library), name).values()
+        },
+    }
+
+
+class _Design:
     """新建独立版图，使用调用方指定的实例 ID 引用器件。"""
 
     def __init__(self, top="TOP", dbu=0.001):
@@ -203,7 +188,6 @@ class Layout:
         if type(rotation) is not int or rotation not in (0, 90, 180, 270) or type(mirror) is not bool:
             raise ValueError("rotation must be 0/90/180/270 and mirror must be boolean.")
         point = self._point(at)
-        library, name = resolve_device(library, name)
         lib = _library(library)
         if parameters is None:
             parameters = {}
@@ -302,7 +286,7 @@ class Layout:
             raise FileExistsError(target)
         if self.cell.is_empty():
             raise ValueError("Cannot save an empty layout.")
-        with tempfile.TemporaryDirectory(prefix=".jnu-api-", dir=target.parent) as folder:
+        with tempfile.TemporaryDirectory(prefix=".jnu-mcp-", dir=target.parent) as folder:
             staged = Path(folder) / "layout.gds"
             options = pya.SaveLayoutOptions()
             options.gds2_write_cell_properties = True
@@ -319,3 +303,46 @@ class Layout:
             else:
                 os.link(staged, target)
         return target
+
+
+def _build_layout(operations, output_name, top, dbu):
+    design = _Design(top, dbu)
+    methods = {"place": design.place, "waveguide": design.waveguide, "connect": design.connect}
+    for index, op in enumerate(operations, 1):
+        try:
+            methods[op.pop("op")](**op)
+        except (KeyError, TypeError, ValueError, RuntimeError) as error:
+            raise ValueError(f"Operation {index}: {error}") from error
+    ports = {key: [p.__dict__ for p in design.ports(key)] for key in design._instances}
+    folder = Path(os.environ["JNU_MCP_OUTPUT"])
+    folder.mkdir(parents=True, exist_ok=True)
+    # 只在指定目录中生成新版本，并发写入同名时继续尝试下一版。
+    version = 1
+    for path in folder.iterdir():
+        base, _, number = path.stem.rpartition("_v")
+        if (path.suffix.lower() == ".gds" and base.casefold() == output_name.casefold()
+                and number.isdecimal()):
+            version = max(version, int(number) + 1)
+    while True:
+        try:
+            target = design.save_gds(folder / f"{output_name}_v{version}.gds")
+            break
+        except FileExistsError:
+            version += 1
+    return {"gds": str(target), "top": design.cell.name, "dbu": dbu,
+            "instances": ports, "operation_count": len(operations), "drc_run": False}
+
+
+if __name__ == "__main__":
+    # KLayout 的加载日志与 MCP 标准输出隔离，结果仅通过本次请求的临时目录传回。
+    directory = Path(os.environ["JNU_MCP_JOB"])
+    try:
+        job = json.loads((directory / "request.json").read_text(encoding="utf-8"))
+        handler = {"list_components": _list_components, "get_component_info": _component_info,
+                   "build_layout": _build_layout}[job["tool"]]
+        result = handler(**job["args"])
+        result.update(pdk_version=PDK_VERSION, technology=TECHNOLOGY_NAME, units="um")
+        response = json.dumps(result, allow_nan=False)
+    except Exception as exc:
+        response = json.dumps({"error": str(exc) or type(exc).__name__})
+    (directory / "response.json").write_text(response, encoding="utf-8")
