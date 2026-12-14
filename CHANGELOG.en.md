@@ -5,9 +5,13 @@
 
 # Changelog
 
-[Back to README](README.en.md) · [Full commit history](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.16/)
+[Back to README](README.en.md) · [Full commit history](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.17/)
 
 Updates are listed newest first. Historical dates follow Git commit dates in Beijing time (UTC+8). Related changes on the same day are grouped; the full commit history shows the content and timestamp of every commit.
+
+## 2026-12-14 · V1.17 development
+
+- Merged V1.16 into `main` via [PR #19](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/pull/19). The development branch and PDK menu now use V1.17.
 
 ## 2026-12-14 · V1.16 device libraries and local MCP
 
