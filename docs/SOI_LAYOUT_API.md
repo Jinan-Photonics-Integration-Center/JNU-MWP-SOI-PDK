@@ -10,7 +10,17 @@ $klayout = 'D:/KLayout/klayout_app.exe'
 & $klayout -b -r tools/jnu_soi_layout.py -rd action=build -rd spec=examples/soi_layout_api.json -rd output=demo.gds -rd result=demo.json
 ```
 
-`catalog.json` 列出实际可用的库和器件：固定器件有 PinRec 端口名、局部坐标、宽度及朝向；PCell 有可编辑参数、默认值和下拉选项。固定白盒需要先获得授权并安装；固定黑盒位于 `JNULib_BlackBox`，适合占位和规划。正式版图应使用白盒或公开 PCell。批处理脚本也支持带 KLayout `pya` 的独立 Python，例如 `python tools/jnu_soi_layout.py catalog --result catalog.json`。
+`catalog.json` 列出实际可用的库和器件：固定器件有 PinRec 端口名、局部坐标、宽度及朝向；PCell 有可编辑参数、默认值和下拉选项。固定白盒需要先获得授权并安装；固定黑盒位于 `JNULib_BlackBox_1550` 和 `JNULib_BlackBox_1310`，适合占位和规划。正式版图应使用白盒或公开 PCell。批处理脚本也支持带 KLayout `pya` 的独立 Python，例如 `python tools/jnu_soi_layout.py catalog --result catalog.json`。
+
+界面中四个固定器件分类都显示为 JNULib。API 及原生 KLayout 脚本按注册名选择波段。
+
+| 类型 | 注册名 | 器件示例 |
+|---|---|---|
+| 授权白盒 | JNULib_1550、JNULib_1310 | PBS |
+| 公开黑盒 | JNULib_BlackBox_1550、JNULib_BlackBox_1310 | PBS |
+| 公开 PCell | JNULib_Pcell | Taper |
+
+`Layout.place` 仍接受旧组合，如 `JNULib_BlackBox` 和 `1550_PBS`。需要旧目录时调用 `catalog(["JNULib", "JNULib_BlackBox"])`。短名必须指定新库名。原生 `pya.Layout.create_cell` 必须使用新注册名，旧 GDS 中的引用不会自动迁移。
 
 `build` 按 `operations` 顺序执行，并在结果 JSON 中返回已放置实例在顶层中的端口信息。自动化应同时检查输出文件和日志中的 `JNU_LAYOUT_API_OK`；遇到无效参数或路径，错误会指出对应操作编号。API 不覆盖既有 GDS 和结果文件。完整示例见 [soi_layout_api.json](../examples/soi_layout_api.json)。
 
@@ -26,9 +36,9 @@ KLayout 的 Python 宏可以直接导入同一个 API。正常加载 PDK 后可�
 from JNU_MWP_tools.core.layout_api import Layout, catalog
 
 design = Layout(top="DEMO")
-design.place("a", "Pcell_Straight_Waveguide", (0, 0), library="JNULib",
+design.place("a", "Straight_Waveguide", (0, 0), library="JNULib_Pcell",
              parameters={"length": 30, "width": 0.5})
-design.place("b", "Pcell_Straight_Waveguide", (150, 60), library="JNULib",
+design.place("b", "Straight_Waveguide", (150, 60), library="JNULib_Pcell",
              parameters={"length": 30, "width": 0.5})
 print(design.ports("a"))
 design.connect(("a", "opt2"), ("b", "opt1"), via=[(80, 0), (80, 60)],

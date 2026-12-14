@@ -26,14 +26,14 @@
 - 除 Path to Waveguide 主窗口外，JNU 自定义参数窗口通过 `core/gui_state.py` 把每个窗口的实际宽高原子写入用户 `.klayout/jnu_gui_state.json`；OK、Cancel和标题栏关闭均保存，热重载或KLayout重启后恢复。Application配置只作为旧记录回退，不能作为唯一存储。
 - 用户预设保存在 `jnu_waveguide_params.json` 的版本化 `user_defined` 结构中，只保存可编辑参数并在使用时重算派生值。稳定 ID 由模式和规范化参数生成；完全相同参数去重，同名不同参数追加 `_2/_3`。每个预设含独立多行 Note，Note不参与ID、名称和几何；使用500 ms单次定时器防抖保存，并在切换预设/页签、Manage、OK、Cancel及窗口关闭前强制原子写入。管理窗口以暂存列表执行多选删除，只有管理窗口 OK 才原子写入，Cancel 放弃删除。
 - Waveguide PCell 与 Path to Waveguide 的 Si/DevRec 使用同一平滑中心线，并仅写入扫掠后的 Polygon；DevRec 总宽度等于 `wg_width + 2 µm`，确保 Si 两侧各保留 1 µm 净空。TypeShape `path` 与恢复属性继续保存可逆中心线数据，不作为可见图形输出。
-- 公开 `JNULib` PCell 必须具有 `68/0` DevRec。普通器件以实际波导层 bbox 为基础，含外向 PinRec 的边不增加净空，其余边向外扩展 1 µm；bbox 只由器件层计算，不得被 PinRec 或 Text 拉大。当前 Microring、Archimedean Spiral、Paperclip Spiral 和 Composite Paperclip Spiral 共用 `core/devrec.py`，Bend、Taper、S-Bend 及内部两类 Waveguide 保留各自已有的 DevRec 几何。
+- 公开 `JNULib_Pcell` PCell 必须具有 `68/0` DevRec。普通器件以实际波导层 bbox 为基础，含外向 PinRec 的边不增加净空，其余边向外扩展 1 µm；bbox 只由器件层计算，不得被 PinRec 或 Text 拉大。当前 Microring、Archimedean Spiral、Paperclip Spiral 和 Composite Paperclip Spiral 共用 `core/devrec.py`，Bend、Taper、S-Bend 及内部两类 Waveguide 保留各自已有的 DevRec 几何。
 - `Straight_Waveguide` 是公开水平直波导，默认 W=0.5 µm、L=50 µm；opt1/opt2 朝 180°/0°，左右 DevRec 与端面齐平，上下各扩 1 µm。
 - 公开名称仅注册 `S_Bend`。Bezier 的 `B` 是水平归一化坐标：`P1=((1-B)L,0)`、`P2=(BL,H)`；输入值必须原样映射到 `P2.x/L`。独立PCell默认B=0.35；`SBend connect`初始参数固定为Bezier、B=0.3、R=30 µm。Si和DevRec为Polygon，1/99严格为空，只有PinRec保留Path。
 - `Bend_90deg`、内部 `Waveguide`、`S_Bend`、两种 Paperclip 的实体波导必须为 Polygon；长 Paperclip 仍在安全直段分块，分块 Polygon 合并检查后不得断接。Composite Paperclip 在生成全部恒宽段、taper与弯曲段后执行小尺度闭合，消除 DBU 舍入缝隙，不得跨越设计 gap。
 - `Taper.length` 只定义渐变段；`port1_extension_length`/`port2_extension_length` 默认0 µm并分别在渐变段前后增加 width1/width2 恒宽直段。opt1固定为x=0，opt2位于总长度末端；Si保持单一连续Polygon，DevRec覆盖总长度，PinRec宽度与端部局部宽度一致。
 - Path to Waveguide复合模式把弯曲primitive设为bend width；起始端/终端下拉只能选择straight width或bend width。选择bend width时，起始端到第一个弯曲入口或最后一个弯曲出口到终端保持bend width，不再经过straight width；其他bend width到straight width的局部过渡完整放在直段，顺序为bend-width恒宽transition、taper、straight-width恒宽transition，其中transition默认2 µm、taper默认20 µm。opt1/opt2 PinRec分别使用端部实际宽度，Waveguide to Path恢复为straight width。路径容量按弯曲占用、端部taper和直/弯局部过渡共同检查；继续生成时每条Path统一降低到最大可行半径，Euler保持Rmax/Rmin比例。
 - Path to Waveguide只转换原始Manhattan Path；选择集中若包含已圆滑Waveguide/S_Bend内部Path或其他非Manhattan Path，跳过并汇总提示，不影响同批有效Path继续转换。
-- `Waveguide` 与 `Composite_Waveguide` 不进入公开 `JNULib`；`JNU_MWP_InternalWaveguideRegistry.lym` 以 early autorun 安装注册器，`pymacros/__init__.py` 和菜单 autorun 再作幂等安装。注册器必须覆盖已有视图、CellView 创建和文件打开前的视图同步，在每个用户 layout 中预注册同名本地 PCell 声明，确保用户在 GUI 重启后打开 GDS 时即可恢复 PCell 身份。Path to Waveguide 创建的 variant 直接实例化在原所属 cell 中，不新增中间容器。KLayout 禁止在活动 Undo transaction 中注册本地 PCell，也不允许本地 PCell 首次生产时向受 Undo 管理的只读 shape list 写入图形，因此声明注册和全部 variant 预生成都必须在 `LayoutView.transaction` 开始前完成；transaction 内只插入实例、写入实例恢复属性并删除输入 Path。若预生成或 transaction 失败，清理本轮新增且无父实例引用的 variant。原始 Manhattan Path 由 TypeShape `path` 参数保存；名为 `JNU_MWP_raw_manhattan_path` 的无图形属性提供后备，并以 GDS 数字实例属性镜像跨文件保存。新波导的 `1/99` 必须为空，不得创建 raw helper cell，也不得强制切换当前视图的图层显隐。反向转换依次读取 PCell 参数、恢复属性、旧版 cell 内 `1/99` 和旧版 helper；旧版容器和 helper 读取后删除，但不把 Path 写回 `1/99`。
+- `Waveguide` 与 `Composite_Waveguide` 不进入公开 `JNULib_Pcell`；`JNU_MWP_InternalWaveguideRegistry.lym` 以 early autorun 安装注册器，`pymacros/__init__.py` 和菜单 autorun 再作幂等安装。注册器必须覆盖已有视图、CellView 创建和文件打开前的视图同步，在每个用户 layout 中预注册同名本地 PCell 声明，确保用户在 GUI 重启后打开 GDS 时即可恢复 PCell 身份。Path to Waveguide 创建的 variant 直接实例化在原所属 cell 中，不新增中间容器。KLayout 禁止在活动 Undo transaction 中注册本地 PCell，也不允许本地 PCell 首次生产时向受 Undo 管理的只读 shape list 写入图形，因此声明注册和全部 variant 预生成都必须在 `LayoutView.transaction` 开始前完成；transaction 内只插入实例、写入实例恢复属性并删除输入 Path。若预生成或 transaction 失败，清理本轮新增且无父实例引用的 variant。原始 Manhattan Path 由 TypeShape `path` 参数保存；名为 `JNU_MWP_raw_manhattan_path` 的无图形属性提供后备，并以 GDS 数字实例属性镜像跨文件保存。新波导的 `1/99` 必须为空，不得创建 raw helper cell，也不得强制切换当前视图的图层显隐。反向转换依次读取 PCell 参数、恢复属性、旧版 cell 内 `1/99` 和旧版 helper；旧版容器和 helper 读取后删除，但不把 Path 写回 `1/99`。
 - Cell 名称包含所有可编辑弯曲参数及 Rmax/Rmin/Reff，排除 Bend Points 和波导层；完全相同的局部路径与参数复用同一 variant，不同路径碰撞同一基础名称时按稳定签名追加 `__002`、`__003`，不得保留 `$N`。
 
 ## Legacy PCells and Cross-GDS Copy
@@ -146,7 +146,7 @@
 - 运行相关 Python 文件的 `py_compile`。
 - 运行 `tests/verify_pcell_parameter_order.py`，确保全部注册 PCell 的设置面板先显示可编辑参数、末尾集中显示只读参数。
 - 数值检查三种 Bend 的 10 DBU 端段和严格端口方向。
-- 用 KLayout `-z -e` 隐藏 GUI 模式运行 `tests/verify_waveguide_devrec_regression.py`，检查公开 JNULib 不含内部 Waveguide PCell、完整 Path to Waveguide 的 transaction 时序，并检查 Circular/Bezier/Euler、0.5/2.0 µm 本地 PCell variant 的 TypeShape 参数、DevRec 双侧净空、新 cell 的空 `1/99`、GDS 属性恢复、旧版格式兼容、helper cell 数量和共享实例清理语义。
+- 用 KLayout `-z -e` 隐藏 GUI 模式运行 `tests/verify_waveguide_devrec_regression.py`，检查公开 JNULib_Pcell 不含内部 Waveguide PCell、完整 Path to Waveguide 的 transaction 时序，并检查 Circular/Bezier/Euler、0.5/2.0 µm 本地 PCell variant 的 TypeShape 参数、DevRec 双侧净空、新 cell 的空 `1/99`、GDS 属性恢复、旧版格式兼容、helper cell 数量和共享实例清理语义。
 - 用 `tests/verify_composite_waveguide_regression.py` 检查复合宽度截面、taper、局部DevRec、半径降级、Euler缩放、端口、空1/99和GDS Path往返。
 - 用 `tests/verify_path_to_waveguide_presets.py` 检查 User-Defined 首位、主窗口每次恢复为1187×541且不保存临时缩放、Bend Type 顺序、16 pt分组标题及普通控件默认字体、Preset Name实时重命名与稳定ID、其余参数只读、三个页签设置和当前页签持久化、schema迁移、原子写入、保存提示、Note独立性/防抖/关闭前保存、去重、批量删除，以及从首位 User-Defined 点击OK仍返回所选预设原始模式参数。
 - 用 `tests/verify_gui_state_regression.py` 检查每个稳定窗口键的独立尺寸、JSON原子写入、默认尺寸回退以及真实QDialog重开后的宽高恢复。
@@ -163,7 +163,7 @@
 - 用 `tests/verify_straight_waveguide_regression.py` 检查默认 W/L、Si 尺寸、两个水平端口、PinRec 宽度、上下 1 µm DevRec、Text 和 GDS 重读。
 - 用 KLayout 批处理运行 `tests/verify_waveguide_bump_regression.py`，检查最终 Si 多边形两端的 20 nm 恒宽直段、垂直端面与 PinRec 中心对齐、直弯附近的边界落在解析圆弧上、圆弧不折回端口平面、`max_theta` 上限饱和、增量长度与量化后中心线一致、参数分区顺序以及 GDS 重读后的 PCell 身份。另以不带恢复上下文的 GDS 重读检查存储几何，防止库自动重生成掩盖旧的坏端面。
 - 用 `tests/verify_reload_pdk_regression.py` 连续重载三次，确认公开库不重复、Straight_Waveguide 保留、内部两类 Waveguide PCell ID 不变且已有 variant 完成重算。
-- 用 KLayout `-z -e` 运行 `tests/verify_reload_pdk_gui_regression.py`，确认菜单宏和完整重载各重复三次后仍只有 9 个唯一 Action、单一 `JNULib`，并覆盖旧菜单首次升级、当前 Action 快捷键复制及已丢失快捷键从配置恢复。
+- 用 KLayout `-z -e` 运行 `tests/verify_reload_pdk_gui_regression.py`，确认菜单宏和完整重载各重复三次后仍只有 16 个唯一 Action、每个分类一个注册入口，并覆盖旧菜单首次升级、当前 Action 快捷键复制及已丢失快捷键从配置恢复。
 - 用 KLayout 批处理运行 `tests/verify_ebeam_library_bridge_regression.py`，确认五个 EBeam Library 都已绑定到 `JNU_MWP_SOI_PDK`、包含 EBeam 器件数据、重复桥接不会创建重复库，并且无需改动原 EBeam Technology。
 - 验收 GUI 实时派生值、三种命名及 `__002/__003` 冲突后缀；GDS 重读后名称和本地 PCell 身份必须保持。
 - 生成黑盒包并检查禁止项；对 canonical skill 运行 UTF-8 `quick_validate.py`，再运行联接脚本 `check`。

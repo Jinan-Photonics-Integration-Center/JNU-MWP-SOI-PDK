@@ -6,16 +6,29 @@ import re
 import pya
 
 from JNU_MWP_tools.core.blackbox_label import insert_device_label
+from JNU_MWP_tools.core.component_libraries import BLACK, WHITE, fixed_targets, source_name
 from JNU_MWP_tools.core.public_ebeam_cells import RENAMED_FIXED_CELLS
 
 TITLE = "黑盒替换为白盒 / Replace Blackboxes with Whiteboxes"
 
 
-def _libraries():
-    black = pya.Library.library_by_name("JNULib_BlackBox")
-    white = pya.Library.library_by_name("JNULib")
-    names = [cell.name for cell in black.layout().top_cells()] if black else []
-    return black, dict.fromkeys(names, white)
+def _static_target(cell, blackboxes, dbu):
+    """静态副本丢失库身份后，通过几何和端口匹配确定唯一源器件。"""
+    name = re.sub(r"\$\d+$", "", cell.name)
+    targets = fixed_targets(name) or [(band, name) for band in blackboxes]
+    matches = {}
+    for band, short in targets:
+        if band not in blackboxes:
+            continue
+        ref = blackboxes[band].layout().cell(short)
+        if ref is None or not ref.is_top():
+            continue
+        legacy = name if name in RENAMED_FIXED_CELLS else None
+        if _matches_static(cell, ref, dbu, legacy):
+            matches.setdefault(source_name(band, short), (band, short))
+    if len(matches) > 1:
+        raise ValueError("无法唯一确定波段 / Ambiguous blackbox: " + cell.name)
+    return next(iter(matches.values()), None)
 
 
 def _isolated(cell, dbu):
@@ -50,7 +63,7 @@ def _matches_static(cell, reference, dbu, legacy_name=None):
         root.prune_subcells(-1)
         labels = root.shapes(b.layer(10, 0))
         for shape in list(labels.each(pya.Shapes.STexts)):
-            if shape.text.string == reference.name + " (black box)":
+            if shape.text.string.endswith(" (black box)"):
                 shape.delete()
         root.name = legacy_name
         insert_device_label(root, root.bbox_per_layer(b.layer(998, 0)))
@@ -64,35 +77,40 @@ def replace_in_view(view):
     if view is None or not view.active_cellview().is_valid() or not view.is_editable():
         raise ValueError("请先打开可编辑的版图。 / Open a layout in edit mode.")
     layout = view.active_cellview().layout()
-    black, destinations = _libraries()
-    if black is None:
+    blackboxes = {band: lib for band, name in BLACK.items()
+                  if (lib := pya.Library.library_by_name(name)) is not None}
+    if not blackboxes:
         raise ValueError("黑盒库尚未加载，请重启 KLayout。 / Restart KLayout to load the library.")
-    if not any(getattr(lib, "loaded_whiteboxes", ()) for lib in destinations.values() if lib):
+    whites = {band: pya.Library.library_by_name(name) for band, name in WHITE.items()}
+    if not any(getattr(lib, "loaded_whiteboxes", ()) for lib in whites.values() if lib):
         raise ValueError("请先安装授权白盒器件库，再重载 PDK。 / Install the authorized whitebox library and reload the PDK.")
+    by_id = {lib.id(): band for band, lib in blackboxes.items()}
     marker = layout.find_layer(998, 0)
     plan = []
     missing = set()
     for cell in layout.each_cell():
-        name = cell.basic_name() if cell.is_proxy() else re.sub(r"\$\d+$", "", cell.name)
-        canonical = RENAMED_FIXED_CELLS.get(name, name)
-        if canonical not in destinations:
-            continue
         instances = []
-        if cell.is_library_cell() and cell.library().id() == black.id():
+        if cell.is_library_cell() and cell.library().id() in by_id:
+            band = by_id[cell.library().id()]
+            ref = blackboxes[band].layout().cell(cell.library_cell_index())
+            if not ref.is_top():
+                continue
+            short = ref.name
             instances = [parent.child_inst() for parent in cell.each_parent_inst()
                          if not layout.cell(parent.parent_cell_index()).is_proxy()]
             if not instances:
                 continue
         elif not cell.is_proxy() and marker is not None and not cell.shapes(marker).is_empty():
-            reference = black.layout().cell(canonical)
-            if reference is None or not _matches_static(
-                    cell, reference, layout.dbu, name if name != canonical else None):
+            target = _static_target(cell, blackboxes, layout.dbu)
+            if target is None:
                 continue
+            band, short = target
         else:
             continue
-        white = destinations[canonical]
-        source = white.layout().cell(canonical) if white else None
-        if source is None or canonical not in white.loaded_whiteboxes:
+        white = whites[band]
+        source = white.layout().cell(short) if white else None
+        name = source_name(band, short)
+        if source is None or short not in white.loaded_whiteboxes:
             missing.add(name)
             continue
         if (not instances and cell.is_locked()) or any(i.parent_cell.is_locked() for i in instances):

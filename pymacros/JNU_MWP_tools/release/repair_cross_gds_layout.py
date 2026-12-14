@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-10
+# 时间: 2026-12
 
 """另存可跨 GDS 复制的版图，精确匹配后恢复 PCell，否则保留静态缓存。"""
 
@@ -66,7 +66,8 @@ def repair_file(source, output, report_path=None):
         if cell.is_proxy():
             metadata.append((cell.name, cell.basic_name(), dict(cell.pcell_parameters_by_name())))
     # 完成缓存快照后再加载当前库，避免缺失引用被当前库提前刷新而丢失旧几何。
-    if pya.Library.library_by_name("JNULib") is None:
+    from JNU_MWP_tools.core.component_libraries import PCELL_LIBRARY, WHITE, fixed_targets
+    if pya.Library.library_by_name(PCELL_LIBRARY) is None:
         import JNULib  # noqa: F401
 
     repaired = frozen.dup()
@@ -80,14 +81,16 @@ def repair_file(source, output, report_path=None):
             family = declaration
             candidate = repaired.create_cell(declaration, params)
         elif {"width1", "width2", "length", "wg_layer", "pin_layer"} <= set(params):
-            family = "Pcell_Taper"
-            candidate = repaired.create_cell(family, "JNULib", params)
+            family = "Taper"
+            candidate = repaired.create_cell(family, PCELL_LIBRARY, params)
         elif {"width", "length", "wg_layer", "pin_layer"} <= set(params):
-            family = "Pcell_Straight_Waveguide"
-            candidate = repaired.create_cell(family, "JNULib", params)
-        elif not params and pya.Library.library_by_name("JNULib").layout().cell(declaration) is not None:
-            family = declaration
-            candidate = repaired.create_cell(declaration, "JNULib")
+            family = "Straight_Waveguide"
+            candidate = repaired.create_cell(family, PCELL_LIBRARY, params)
+        elif not params and fixed_targets(declaration):
+            band, family = fixed_targets(declaration)[0]
+            library = pya.Library.library_by_name(WHITE[band])
+            if library and library.layout().cell(family) is not None:
+                candidate = repaired.create_cell(family, WHITE[band])
         if candidate is not None and not list(candidate.each_parent_inst()):
             for key, value in old.properties().items():
                 candidate.set_property(key, value)

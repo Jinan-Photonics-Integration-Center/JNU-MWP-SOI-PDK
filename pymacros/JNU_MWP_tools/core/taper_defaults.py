@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# 时间: 2026-11
+# 时间: 2026-12
 
 """记住 JNU Taper 最后一次确认的参数。"""
 
@@ -11,8 +11,10 @@ import tempfile
 
 import pya
 
-LIBRARY_NAME = "JNULib"
-PCELL_NAME = "Pcell_Taper"
+from JNU_MWP_tools.core.component_libraries import PCELL_LIBRARY
+
+LIBRARY_NAME = PCELL_LIBRARY
+PCELL_NAME = "Taper"
 _TOOL_LIBRARY = "edit-inst-lib-name"
 _TOOL_CELL = "edit-inst-cell-name"
 _TOOL_PARAMETERS = "edit-inst-pcell-parameters"

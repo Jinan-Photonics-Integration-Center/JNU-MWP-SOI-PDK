@@ -13,13 +13,15 @@ import tempfile
 import pya
 
 from JNU_MWP_tools.actions import path_to_waveguide as waveguide
-from JNU_MWP_tools.core.public_ebeam_cells import RENAMED_FIXED_CELLS
+from JNU_MWP_tools.core.component_libraries import (
+    BLACK, WHITE, PCELL_LIBRARY, resolve_device, source_name,
+)
 from JNU_MWP_tools.core.common import PIN_LAYER
 from JNU_MWP_tools.core.internal_waveguide_registry import ensure_internal_waveguide_pcells
 from JNU_MWP_tools.core.pdk_identity import PDK_VERSION, TECHNOLOGY_NAME
 
 API_VERSION = 1
-_LIBRARIES = ("JNULib", "JNULib_BlackBox")
+_LIBRARIES = (*WHITE.values(), PCELL_LIBRARY, *BLACK.values())
 
 
 def _library(name, *, optional=False):
@@ -27,10 +29,11 @@ def _library(name, *, optional=False):
         raise ValueError(f"Unknown JNU SOI library: {name}")
     lib = pya.Library.library_by_name(name)
     if lib is None:
+        module = "JNULib_BlackBox" if name in BLACK.values() else "JNULib"
         try:
-            importlib.import_module(name)
+            importlib.import_module(module)
         except ModuleNotFoundError as error:
-            if error.name != name:
+            if error.name != module:
                 raise
         lib = pya.Library.library_by_name(name)
     if lib is None:
@@ -124,17 +127,43 @@ def _json_value(value):
     return f"{value.layer}/{value.datatype}" if isinstance(value, pya.LayerInfo) else value
 
 
+def _legacy_catalog(name):
+    """显式请求旧库目录时，聚合同一类器件并恢复带前缀的键。"""
+    result = {"fixed": {}, "pcells": {}}
+    bands = BLACK if name == "JNULib_BlackBox" else WHITE
+    for band, library in bands.items():
+        if _library(library, optional=True) is None:
+            continue
+        for short, ports in catalog([library])["libraries"][library]["fixed"].items():
+            result["fixed"][source_name(band, short)] = ports
+    if name == "JNULib":
+        pcells = catalog([PCELL_LIBRARY])["libraries"][PCELL_LIBRARY]["pcells"]
+        result["pcells"] = {"Pcell_" + short: params for short, params in pcells.items()}
+    return result
+
+
+class _LibraryCatalog(dict):
+    """旧脚本按键索引时提供兼容视图，不在迭代及 JSON 导出时重复列出。"""
+    def __missing__(self, key):
+        if key in ("JNULib", "JNULib_BlackBox"):
+            return _legacy_catalog(key)
+        raise KeyError(key)
+
+
 def catalog(libraries=None):
     """返回可序列化的器件目录、固定器件端口及 PCell 可编辑参数。"""
-    entries = {}
+    entries = _LibraryCatalog() if libraries is None else {}
     for name in (_LIBRARIES if libraries is None else libraries):
+        if name in ("JNULib", "JNULib_BlackBox"):
+            entries[name] = _legacy_catalog(name)
+            continue
         lib = _library(name, optional=libraries is None)
         if lib is None:
             continue
         entries[name] = {
             "fixed": {cell.name: [port.__dict__ for port in _ports(cell)]
                       for cell in sorted(lib.top_cells(), key=lambda c: c.name)
-                      if not cell.is_pcell_variant() and cell.name not in RENAMED_FIXED_CELLS},
+                      if not cell.is_pcell_variant()},
             "pcells": {cell_name: {
                 param.name: {"default": _json_value(param.default),
                              "choices": [_json_value(value) for value in param.choice_values()],
@@ -174,6 +203,7 @@ class Layout:
         if type(rotation) is not int or rotation not in (0, 90, 180, 270) or type(mirror) is not bool:
             raise ValueError("rotation must be 0/90/180/270 and mirror must be boolean.")
         point = self._point(at)
+        library, name = resolve_device(library, name)
         lib = _library(library)
         if parameters is None:
             parameters = {}

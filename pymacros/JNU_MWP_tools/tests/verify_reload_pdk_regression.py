@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-09
+# 时间: 2026-12
 
 """验证 JNU PDK 重载不会重复注册库，并刷新本地内部波导声明。"""
 
@@ -20,8 +20,8 @@ from JNU_MWP_tools.actions import reload_pdk  # noqa: E402
 from JNU_MWP_tools.actions.path_to_waveguide import _create_waveguide_cell  # noqa: E402
 
 
-LIBRARY_NAME = "JNULib"
-BLACKBOX_LIBRARY_NAME = "JNULib_BlackBox"
+LIBRARY_NAME = "JNULib_Pcell"
+BLACKBOX_LIBRARY_NAME = "JNULib_BlackBox_1550"
 
 
 def _assert(condition, message):
@@ -72,7 +72,7 @@ def main():
     layout = pya.Layout()
     layout.dbu = 0.001
     public_cell = layout.create_cell(
-        "Pcell_Straight_Waveguide",
+        "Straight_Waveguide",
         LIBRARY_NAME,
         {"width": 0.5, "length": 50.0},
     )
@@ -106,7 +106,7 @@ def main():
             pya.Library.library_by_name(BLACKBOX_LIBRARY_NAME) is not None,
             "重载后黑盒库丢失。",
         )
-        _assert("Pcell_Straight_Waveguide" in library.layout().pcell_names(), "重载后直波导 PCell 丢失。")
+        _assert("Straight_Waveguide" in library.layout().pcell_names(), "重载后直波导 PCell 丢失。")
         _assert(layout.pcell_id("Waveguide") == single_id, "Waveguide PCell ID 在重载后变化。")
         _assert(
             layout.pcell_id("Composite_Waveguide") == composite_id,

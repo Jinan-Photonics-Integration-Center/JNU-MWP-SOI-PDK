@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-10
+# 时间: 2026-12
 
 """独立于 EBeam 安装的四圆弧增量长度波导。
 
@@ -176,7 +176,7 @@ class WaveguideBump(pya.PCellDeclarationHelper):
                    unit="um", default=0.0, readonly=True)
 
     def display_text_impl(self):
-        return "Pcell_Waveguide_Bump(dL=%.3f,W=%.3f,R=%.3f)" % (
+        return "Waveguide_Bump(dL=%.3f,W=%.3f,R=%.3f)" % (
             self.delta_length, self.width, self.radius)
 
     def coerce_parameters_impl(self):

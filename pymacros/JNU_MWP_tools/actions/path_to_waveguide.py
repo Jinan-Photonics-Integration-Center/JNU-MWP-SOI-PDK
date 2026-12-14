@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-11
+# 时间: 2026-12
 
 # JNU_MWP_PDK Path to Waveguide 功能。
 # 读取选中图层中的 Path，完成参数设置、端点吸附和波导 cell 创建。
@@ -56,7 +56,6 @@ from JNU_MWP_tools.core.gui_state import (
 from JNU_MWP_tools.core.ui_language import active_language, LANGUAGE_ZH, CHOICE_LABELS_ZH
 
 
-JNULIB_NAME = "JNULib"
 INTERNAL_WAVEGUIDE_PCELL_NAMES = ("Waveguide", "Composite_Waveguide")
 PARAM_SCHEMA_VERSION = 3
 TAB_SINGLE = "single"

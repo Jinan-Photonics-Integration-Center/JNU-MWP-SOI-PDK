@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-11
+# 时间: 2026-12
 
 """显示波导、独立 90° 弯及普通 Spiral 的总长与参数。"""
 
@@ -169,13 +169,13 @@ def calculate_waveguide_length():
                 "请取消选中复合宽度 Spiral 后重试。",
             ),
             "empty": _ui(
-                "Select Waveguide, Composite_Waveguide, Pcell_Bend_90deg, Paperclip Spiral or Archimedean Spiral instances first.",
-                "请先选中 Waveguide、复合宽度 Waveguide、Pcell_Bend_90deg、普通回形针或阿基米德 Spiral 实例。",
+                "Select Waveguide, Composite_Waveguide, Bend_90deg, Paperclip Spiral or Archimedean Spiral instances first.",
+                "请先选中 Waveguide、复合宽度 Waveguide、Bend_90deg、普通回形针或阿基米德 Spiral 实例。",
             ),
             "unsupported": _ui(
-                "Only Waveguide, Composite_Waveguide, Pcell_Bend_90deg, Paperclip Spiral and Archimedean Spiral instances are supported.\n"
+                "Only Waveguide, Composite_Waveguide, Bend_90deg, Paperclip Spiral and Archimedean Spiral instances are supported.\n"
                 "The selection contains another object, so no total was calculated.",
-                "只支持 Waveguide、复合宽度 Waveguide、Pcell_Bend_90deg、普通回形针和阿基米德 Spiral 实例。\n"
+                "只支持 Waveguide、复合宽度 Waveguide、Bend_90deg、普通回形针和阿基米德 Spiral 实例。\n"
                 "选择中包含其他对象，已停止计算；请仅选中波导后重试。",
             ),
             "missing_length": _ui(

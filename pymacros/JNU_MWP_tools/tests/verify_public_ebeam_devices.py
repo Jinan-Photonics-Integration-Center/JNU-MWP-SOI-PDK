@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-11
+# 时间: 2026-12
 
 """隔离 KLayout 中核对独立白盒库的 EBeam GDS 和 JNU bump PCell。"""
 
@@ -69,7 +69,9 @@ def verify_fixed(library):
         source = pya.Layout()
         source.read(str(SOURCE_GDS / (name + ".gds")))
         original = source.cell(name)
-        copied = library.layout().cell(name)
+        band, short = name.split("_", 1)
+        library = pya.Library.library_by_name("JNULib_" + band)
+        copied = library.layout().cell(short)
         assert original is not None and copied is not None, name
         assert abs(source.dbu - library.layout().dbu) < 1e-12, name
         assert original.bbox() == copied.bbox(), name
@@ -91,7 +93,7 @@ def verify_bump(library):
     for delta in (0.2, 1.0):
         layout = pya.Layout()
         layout.dbu = 0.001
-        cell = layout.create_cell("Pcell_Waveguide_Bump", "JNULib", {
+        cell = layout.create_cell("Waveguide_Bump", "JNULib_Pcell", {
             "delta_length": delta, "width": 0.5, "radius": 20.0, "max_theta": 149.0,
         })
         assert cell is not None and cell.is_pcell_variant(), delta
@@ -121,7 +123,7 @@ def verify_bump(library):
             assert abs(float(variant.pcell_parameters_by_name()["delta_length"]) - delta) < 1e-6
 
 
-def verify_blackbox_ports(library):
+def verify_blackbox_ports():
     names = [name for _, name, _, _ in FIXED]
     assert not (PYMACROS / "JNU_MWP_blackbox_gds" / "Pcell_Waveguide_Bump.gds").exists()
     for name in names:
@@ -129,18 +131,19 @@ def verify_blackbox_ports(library):
         layout.read(str(PYMACROS / "JNU_MWP_blackbox_gds" / (name + ".gds")))
         blackbox = layout.cell(name)
         assert blackbox is not None, name
-        source_layout = library.layout()
-        original = source_layout.cell(name)
+        band, short = name.split("_", 1)
+        source_layout = pya.Library.library_by_name("JNULib_" + band).layout()
+        original = source_layout.cell(short)
         assert _port_signature(original, source_layout) == _port_signature(blackbox, layout), name
         assert not _shape_texts(blackbox, layout, pya.LayerInfo(68, 0)), name
 
 
 def main():
-    library = pya.Library.library_by_name("JNULib")
+    library = pya.Library.library_by_name("JNULib_1550")
     assert library is not None
     verify_fixed(library)
     verify_bump(library)
-    verify_blackbox_ports(library)
+    verify_blackbox_ports()
     print("PASS: five source GDS cells match JNULib; bump PCell survives GDS reopen; five blackboxes preserve ports.")
 
 

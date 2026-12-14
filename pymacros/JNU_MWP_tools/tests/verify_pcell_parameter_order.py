@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-09
+# 时间: 2026-12
 
 """验证 JNU 全部 PCell 的可编辑/只读参数分区顺序。"""
 
@@ -19,7 +19,7 @@ from JNU_MWP_pcells import CompositeWaveguide, Waveguide  # noqa: E402
 from JNU_MWP_tools.core.ui_language import LANGUAGE_ZH, active_language  # noqa: E402
 
 
-LIBRARY_NAME = "JNULib"
+LIBRARY_NAME = "JNULib_Pcell"
 
 
 def _check_declaration(pcell_name, declaration, readonly_suffix=" [uneditable]"):

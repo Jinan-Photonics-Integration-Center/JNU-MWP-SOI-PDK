@@ -5,8 +5,8 @@
     {
       "op": "place",
       "id": "source",
-      "library": "JNULib",
-      "name": "Pcell_Straight_Waveguide",
+      "library": "JNULib_Pcell",
+      "name": "Straight_Waveguide",
       "at": [
         0,
         0
@@ -19,8 +19,8 @@
     {
       "op": "place",
       "id": "taper",
-      "library": "JNULib",
-      "name": "Pcell_Taper",
+      "library": "JNULib_Pcell",
+      "name": "Taper",
       "at": [
         150,
         60

@@ -615,7 +615,7 @@ def _write_install_note(release_root, package_root, tech_root, count):
         "推荐安装方式：\n"
         "1. 在本目录运行：python install_blackbox_pdk.py\n"
         "2. 重启 KLayout 或执行 Reload Macros。\n"
-        "3. Technology 下应显示 JNU_MWP_PDK，Library 面板中应显示 JNULib_BlackBox。\n\n"
+        "3. Technology 下应显示 JNU_MWP_SOI_PDK，Library 面板中应显示两个 JNULib 波段黑盒分类。\n\n"
         "手动安装方式：\n"
         "将当前文件夹内容复制到 C:\\Users\\<用户名>\\KLayout\n\n"
         "卸载方式：\n"

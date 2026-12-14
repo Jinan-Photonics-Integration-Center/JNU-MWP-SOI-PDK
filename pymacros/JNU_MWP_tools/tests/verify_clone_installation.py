@@ -19,28 +19,34 @@ def probe():
     home = Path(os.environ["KLAYOUT_HOME"])
     assert not (home / "tech").exists()
     assert pya.Technology.has_technology("JNU_MWP_SOI_PDK")
-    white = pya.Library.library_by_name("JNULib")
-    black = pya.Library.library_by_name("JNULib_BlackBox")
+    white = pya.Library.library_by_name("JNULib_Pcell")
+    black = pya.Library.library_by_name("JNULib_BlackBox_1550")
     assert white and black
-    expected = {"Pcell_Bend_90deg", "Pcell_Microring_DoubleBus", "Pcell_Archimedean_Spiral",
-                "Pcell_Paperclip_Spiral", "Pcell_Paperclip_Spiral_with_Composite_Waveguide",
-                "Pcell_Taper", "Pcell_S_Bend", "Pcell_Straight_Waveguide",
-                "Pcell_Thermo_Optic_Phase_Shifter", "Pcell_Waveguide_Bump"}
+    expected = {"Bend_90deg", "Microring_DoubleBus", "Archimedean_Spiral",
+                "Paperclip_Spiral", "Paperclip_Spiral_with_Composite_Waveguide",
+                "Taper", "S_Bend", "Straight_Waveguide",
+                "Thermo_Optic_Phase_Shifter", "Waveguide_Bump"}
     assert set(white.layout().pcell_names()) == expected
     assert not black.layout().pcell_names()
-    source = home / "salt" / "JNU_MWP_PDK"
+    source = home / "salt" / "JNU-MWP-SOI-PDK"
+    if not source.exists():
+        source = home / "salt" / "JNU_MWP_PDK"
     assert not list((source / "pymacros" / "JNU_MWP_gds").glob("*.gds")), "公开克隆不应携带白盒 GDS"
-    assert white.layout().cell("1550_crossing4") is None, "未授权的固定白盒不应加载"
+    assert pya.Library.library_by_name("JNULib_1550") is None, "未授权的固定白盒不应加载"
     files = sorted((source / "pymacros" / "JNU_MWP_blackbox_gds").glob("*.gds"))
     assert files
     for path in files:
         layout = pya.Layout()
         layout.read(str(path))
-        assert all(black.layout().cell(cell.name) for cell in layout.top_cells())
+        from JNU_MWP_tools.core.component_libraries import BLACK, fixed_targets
+        for cell in layout.top_cells():
+            assert fixed_targets(cell.name)
+            for band, short in fixed_targets(cell.name):
+                assert pya.Library.library_by_name(BLACK[band]).layout().cell(short)
     window = pya.Application.instance().main_window()
     actions = getattr(window, "_jnu_menu_actions_by_id", {})
     assert len(actions) == 16 and "jnu_action_replace_blackboxes" in actions
-    assert not white.loaded_whiteboxes
+    assert pya.Library.library_by_name("JNULib_1310") is None
     expected_shortcuts = {
         "jnu_action_path_to_waveguide": "9",
         "jnu_action_waveguide_to_path": "8",
@@ -69,7 +75,7 @@ def probe():
     assert {"Waveguide", "Composite_Waveguide"} <= set(layout.pcell_names())
     top = layout.create_cell("CLONE_SMOKE")
     for i, name in enumerate(sorted(expected)):
-        cell = layout.create_cell(name, "JNULib", {})
+        cell = layout.create_cell(name, "JNULib_Pcell", {})
         assert cell and not cell.bbox(layout.layer(1, 0)).empty(), name
         top.insert(pya.CellInstArray(cell.cell_index(), pya.Trans(i * 1000000, 0)))
     path = home / "smoke.gds"
@@ -84,7 +90,7 @@ def probe():
     menu_title = str(actions["jnu_action_path_to_waveguide"].title)
     assert menu_title == "路径转波导 / Path to Waveguide"
     assert not window.menu().is_menu("jnu_mwp_pdk_menu.language")
-    declaration = white.layout().pcell_declaration("Pcell_Straight_Waveguide")
+    declaration = white.layout().pcell_declaration("Straight_Waveguide")
     width_label = next(parameter.description for parameter in declaration.get_parameters() if parameter.name == "width")
     assert width_label == ("波导宽度" if expect_chinese else "Waveguide width")
     if expect_chinese:

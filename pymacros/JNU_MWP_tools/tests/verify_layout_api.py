@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# 时间: 2026-11
+# 时间: 2026-12
 
 """验证脚本 API 的端口变换、路线检查与 GDS 往返。"""
 
@@ -15,7 +15,11 @@ from JNU_MWP_tools.core.layout_api import Layout, catalog
 
 
 def main():
-    devices = catalog()["libraries"]
+    current = catalog()["libraries"]
+    assert "Taper" in current["JNULib_Pcell"]["pcells"]
+    assert len(current["JNULib_BlackBox_1310"]["fixed"]["PBS"]) == 4
+    assert "Pcell_Taper" in current["JNULib"]["pcells"]
+    devices = catalog(["JNULib", "JNULib_BlackBox"])["libraries"]
     assert "Pcell_Taper" in devices["JNULib"]["pcells"]
     assert len(devices["JNULib_BlackBox"]["fixed"]["1550_PBS"]) == 3
     design = Layout(top="API_TEST")

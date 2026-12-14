@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# 时间: 2026-11
+# 时间: 2026-12
 
 """隔离验证源目录优先级、启动加载及修改 GDS 后的热重载。"""
 
@@ -20,7 +20,7 @@ from JNU_MWP_tools.core import fixed_gds
 def write_device(path, length):
     layout = pya.Layout()
     layout.dbu = 0.001
-    cell = layout.create_cell("Source_Config_Probe")
+    cell = layout.create_cell("1550_Source_Config_Probe")
     cell.shapes(layout.layer(1, 0)).insert(pya.Box(0, 0, length, 500))
     layout.write(str(path))
 
@@ -53,18 +53,18 @@ def main():
 
             assert Path(JNULib.GDS_DIR) == source
             target = pya.Layout()
-            placed = target.create_cell("Source_Config_Probe", "JNULib")
+            placed = target.create_cell("Source_Config_Probe", "JNULib_1550")
             assert placed.bbox().width() == 10000
             placed_index = placed.cell_index()
             write_device(device_file, 25000)
             reload_jnu_pdk(reload_menu=False)
             import JNULib as refreshed
             assert Path(refreshed.GDS_DIR) == source
-            lib = pya.Library.library_by_name("JNULib")
+            lib = pya.Library.library_by_name("JNULib_1550")
             assert lib.layout().cell("Source_Config_Probe").bbox().width() == 25000
             assert target.cell(placed_index).bbox().width() == 25000
             target2 = pya.Layout()
-            assert target2.create_cell("Source_Config_Probe", "JNULib").bbox().width() == 25000
+            assert target2.create_cell("Source_Config_Probe", "JNULib_1550").bbox().width() == 25000
             for value in ('{"gds_directory":"missing"}', '[]', '{', '{}'):
                 config.write_text(value, encoding="utf-8")
                 assert fixed_gds.fixed_gds_directory(macros) == str(bundled)

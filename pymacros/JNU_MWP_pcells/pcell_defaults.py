@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-06
+# 时间: 2026-12
 
 """JNU PCell 默认参数持久化工具。
 
@@ -19,7 +19,7 @@ except Exception:  # pragma: no cover - 仅用于非 KLayout 环境语法检查
 
 
 DEFAULTS_FILENAME = "jnu_pcell_defaults.json"
-REGISTERED_LIBRARY_NAMES = ("JNULib", "JNULib_BlackBox")
+REGISTERED_LIBRARY_NAMES = ("JNULib_Pcell",)
 
 
 def _user_klayout_root():
