@@ -111,13 +111,13 @@ def install_library_labels():
         if combo.objectName not in ("library_selection", "lib_cbx") or not combo.inherits("QComboBox"):
             continue
         model = combo.model
-        if model.property("jnuLibraryLabels"):
+        if model.property("jnuLibraryLabels") == "all-groups":
             continue
 
         def update(box=combo):
             for row in range(box.count):
                 name, sep, detail = box.itemText(row).partition(" - ")
-                if sep and name in (*WHITE.values(), *BLACK.values()) and TECHNOLOGY_NAME in detail:
+                if sep and name in (PCELL_LIBRARY, *WHITE.values(), *BLACK.values()) and TECHNOLOGY_NAME in detail:
                     box.setItemText(row, "JNULib - " + detail)
 
         # KLayout 在插行之后才写入显示文本，等本轮列表更新完成再修改。
@@ -130,5 +130,5 @@ def install_library_labels():
 
         model.rowsInserted(refresh)
         model.dataChanged(refresh)
-        model.setProperty("jnuLibraryLabels", True)
+        model.setProperty("jnuLibraryLabels", "all-groups")
         update()

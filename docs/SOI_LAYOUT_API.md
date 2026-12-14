@@ -12,7 +12,7 @@ $klayout = 'D:/KLayout/klayout_app.exe'
 
 `catalog.json` 列出实际可用的库和器件：固定器件有 PinRec 端口名、局部坐标、宽度及朝向；PCell 有可编辑参数、默认值和下拉选项。固定白盒需要先获得授权并安装；固定黑盒位于 `JNULib_BlackBox_1550` 和 `JNULib_BlackBox_1310`，适合占位和规划。正式版图应使用白盒或公开 PCell。批处理脚本也支持带 KLayout `pya` 的独立 Python，例如 `python tools/jnu_soi_layout.py catalog --result catalog.json`。
 
-界面中四个固定器件分类都显示为 JNULib。API 及原生 KLayout 脚本按注册名选择波段。
+界面中五个分类都显示为 JNULib，参数化器件的说明为 Pcell components。API 及原生 KLayout 脚本按注册名选择波段。
 
 | 类型 | 注册名 | 器件示例 |
 |---|---|---|

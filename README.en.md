@@ -9,13 +9,13 @@
 
 **Current version V1.16**
 
-A KLayout silicon photonics PDK from the Photonics Integration Research Center, Jinan University. It provides the `JNU_MWP_SOI_PDK` technology, parametric devices in `JNULib_Pcell`, fixed devices grouped by wavelength, waveguide tools, and DRC. The top-level menu shows `JNU_MWP_SOI_PDK V1.16`. The public repository works independently with ten PCell types and 36 fixed blackboxes; 36 fixed whitebox GDS files are available through a separately authorized library.
+A KLayout silicon photonics PDK from the Photonics Integration Research Center, Jinan University. It provides the `JNU_MWP_SOI_PDK` technology, parametric devices, fixed devices grouped by wavelength, waveguide tools, and DRC. The top-level menu shows `JNU_MWP_SOI_PDK V1.16`. The public repository works independently with ten PCell types and 36 fixed blackboxes; 36 fixed whitebox GDS files are available through a separately authorized library.
 
 **[Technical handbook V1.10 (Chinese, 2026-11-16)](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/releases/tag/handbook-v1.10-20261116)** · **[Changelog and update dates](CHANGELOG.en.md)**
 
 ## Libraries and existing layouts
 
-Choose **JNULib** by wavelength and type. The 1550nm group contains 26 devices and the 1310nm group contains 11. The public groups say **black-box**. Installing the authorized whiteboxes adds two more groups. Both bands share one dual-band edge coupler GDS. **JNULib_Pcell** provides ten parametric devices.
+Choose **JNULib** by wavelength and type. The 1550nm group contains 26 devices and the 1310nm group contains 11. The public groups say **black-box**. Installing the authorized whiteboxes adds two more groups. Both bands share one dual-band edge coupler GDS. Choose the **JNULib** entry marked **Pcell components** for ten parametric devices.
 
 Device names omit wavelength and Pcell prefixes. Select the correct band for `PBS`. The 1310nm device has four optical ports and the 1550nm device has three. Scripts use the [registered library names](docs/SOI_LAYOUT_API.md).
 

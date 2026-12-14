@@ -4,7 +4,7 @@
 
 ## 中文使用说明
 
-本说明对应当前的固定器件库、`JNULib_Pcell` 与 `JNU_MWP_SOI_PDK` 菜单。安装和更新方式见 [README](../README.md#克隆仓库安装windows)。长度、半径、宽度和间距参数未特别注明时均以 µm 为单位。
+本说明对应当前的固定器件库、`JNULib`（Pcell components）与 `JNU_MWP_SOI_PDK` 菜单。安装和更新方式见 [README](../README.md#克隆仓库安装windows)。长度、半径、宽度和间距参数未特别注明时均以 µm 为单位。
 
 菜单路径以默认 English 界面为例；选择简体中文后，菜单名称会随之翻译。
 
@@ -12,7 +12,7 @@
 
 1. 完成克隆与安装，重启 KLayout，并使用可编辑模式打开或新建版图。
 2. 将版图技术选择为 `JNU_MWP_PDK`，确认图层列表和顶部同名菜单已加载。
-3. 使用 KLayout 的 Instance 工具，在 Library 中选择 `JNULib_Pcell` 放置参数化器件。放置固定器件时，按 `JNULib` 后面的波段和 black-box 标识选择分类。
+3. 使用 KLayout 的 Instance 工具，在 Library 中选择 `JNULib`（Pcell components）放置参数化器件。放置固定器件时，按 `JNULib` 后面的波段和 black-box 标识选择分类。
 4. 修改 PCell 的可编辑参数，查看底部带 `[uneditable]` 标记的派生结果，再确认放置。修改已放置器件时，打开该实例的 PCell 参数属性。
 5. 按下文绘制波导或连接器件，检查端口位置，再对当前 Cell 执行 DRC。
 6. 保存 GDS。重要设计在升级 PDK 或做展平、删层操作前应另存备份。
@@ -22,7 +22,7 @@
 <a id="zh-devices"></a>
 ### 2. 器件与参数
 
-`JNULib_Pcell` 中可直接放置的 10 类 PCell：
+`JNULib`（Pcell components）中可直接放置的 10 类 PCell：
 
 | PCell | 主要用途与参数 |
 |---|---|
@@ -37,7 +37,7 @@
 | `Archimedean_Spiral` | 双臂阿基米德螺旋，以目标长度为下限确定圈数，并显示实际长度与外径等结果。 |
 | `Waveguide_Bump` | 四圆弧波导长度补偿器；直接编辑增量长度、宽度、有效半径和最大角度。默认值为 0.2、0.5、20 µm 和 149°。 |
 
-`Waveguide` 和 `Composite_Waveguide` 是波导转换工具创建的内部 PCell，不在 `JNULib_Pcell` 的公开器件列表中直接选择。
+`Waveguide` 和 `Composite_Waveguide` 是波导转换工具创建的内部 PCell，不在 `JNULib`（Pcell components）的公开器件列表中直接选择。
 
 **弯曲参数**：Circular 使用圆弧半径；Bezier 使用半径和 `B`，界面显示计算出的 `Rmax/Rmin`；Euler 使用 `Rmax/Rmin`，界面显示有效半径 `Reff`。相关界面中的弯曲采样点数自动计算并只读；修改输入后，适用的只读派生字段实时刷新。
 
@@ -148,7 +148,7 @@ This guide describes the current libraries and `JNU_MWP_SOI_PDK` menu. Follow th
 ### Getting Started
 
 1. Install the clone, restart KLayout, and open or create an editable layout using the `JNU_MWP_PDK` technology.
-2. Use Instance with `JNULib_Pcell` for PCells. For fixed devices, check the wavelength and black-box designation following `JNULib`.
+2. Use Instance with the `JNULib` entry marked `Pcell components` for PCells. For fixed devices, check the wavelength and black-box designation following `JNULib`.
 3. Edit the input parameters and inspect the derived fields marked `[uneditable]` before placing a device.
 4. Draw or connect waveguides, check their ports, then run DRC on the intended cell.
 5. Save GDS and keep a separate backup before PDK upgrades, flattening, or layer deletion.

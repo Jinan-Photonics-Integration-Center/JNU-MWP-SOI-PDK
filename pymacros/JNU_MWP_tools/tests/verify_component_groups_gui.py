@@ -9,7 +9,7 @@ import pya
 
 from JNU_MWP_tools.actions import startup_update
 from JNU_MWP_tools.actions.replace_blackboxes import replace_in_view
-from JNU_MWP_tools.core.component_libraries import BLACK, WHITE, DUAL_NAME, PCELL_LIBRARY
+from JNU_MWP_tools.core.component_libraries import BLACK, WHITE, DUAL_NAME
 
 
 def check_groups(window):
@@ -39,7 +39,8 @@ def check_groups(window):
     for combo in selectors:
         labels = [combo.itemText(i) for i in range(combo.count) if combo.itemText(i).startswith("JNULib")]
         assert len(set(labels)) == (5 if auth else 3), labels
-        assert all(s.startswith(("JNULib - ", PCELL_LIBRARY + " - ")) for s in labels), labels
+        assert all(s.startswith("JNULib - ") for s in labels), labels
+        assert sum("Pcell components" in s for s in labels) == 1, labels
 
     if auth:
         assert replace_in_view(view) == len(expected)
