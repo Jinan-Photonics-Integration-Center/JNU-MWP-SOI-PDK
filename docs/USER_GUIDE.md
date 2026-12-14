@@ -4,7 +4,7 @@
 
 ## 中文使用说明
 
-本说明对应当前源码中的 `JNULib`、`JNULib_BlackBox` 与 `JNU_MWP_PDK` 菜单。安装和更新方式见 [README](../README.md#克隆仓库安装windows)。长度、半径、宽度和间距参数未特别注明时均以 µm 为单位。
+本说明对应当前的固定器件库、`JNULib`（Pcell components）与 `JNU_MWP_SOI_PDK` 菜单。安装和更新方式见 [README](../README.md#克隆仓库安装windows)。长度、半径、宽度和间距参数未特别注明时均以 µm 为单位。
 
 菜单路径以默认 English 界面为例；选择简体中文后，菜单名称会随之翻译。
 
@@ -12,7 +12,7 @@
 
 1. 完成克隆与安装，重启 KLayout，并使用可编辑模式打开或新建版图。
 2. 将版图技术选择为 `JNU_MWP_PDK`，确认图层列表和顶部同名菜单已加载。
-3. 使用 KLayout 的 Instance 工具，在 Library 中选择 `JNULib` 放置参数化器件，或选择 `JNULib_BlackBox` 放置固定黑盒器件。
+3. 使用 KLayout 的 Instance 工具，在 Library 中选择 `JNULib`（Pcell components）放置参数化器件。放置固定器件时，按 `JNULib` 后面的波段和 black-box 标识选择分类。
 4. 修改 PCell 的可编辑参数，查看底部带 `[uneditable]` 标记的派生结果，再确认放置。修改已放置器件时，打开该实例的 PCell 参数属性。
 5. 按下文绘制波导或连接器件，检查端口位置，再对当前 Cell 执行 DRC。
 6. 保存 GDS。重要设计在升级 PDK 或做展平、删层操作前应另存备份。
@@ -22,11 +22,11 @@
 <a id="zh-devices"></a>
 ### 2. 器件与参数
 
-`JNULib` 中可直接放置的 10 类 PCell：
+`JNULib`（Pcell components）中可直接放置的 10 类 PCell：
 
 | PCell | 主要用途与参数 |
 |---|---|
-| `Pcell_Thermo_Optic_Phase_Shifter` | 单臂热移相器。可调 M1 加热段长宽、M2 接触区长宽和 Si 波导宽度。 |
+| `Thermo_Optic_Phase_Shifter` | 单臂热移相器。可调 M1 加热段长宽、M2 接触区长宽和 Si 波导宽度。 |
 | `Straight_Waveguide` | 恒定宽度直波导，设置长度与宽度。 |
 | `Bend_90deg` | 90° 弯曲，选择 Circular、Bezier 或 Euler，并设置对应半径或曲率参数。 |
 | `S_Bend` | S 形连接，设置水平长度、纵向偏移、宽度与弯曲类型。 |
@@ -35,9 +35,9 @@
 | `Paperclip_Spiral` | 回形针螺旋延迟线，设置宽度、间距、圈数、内侧长度、端口类型及弯曲参数。 |
 | `Paperclip_Spiral_with_Composite_Waveguide` | 复合宽度回形针螺旋；横向直波导使用 straight width，纵向直波导及弯曲使用 bend width，并通过直段中的 taper 过渡。 |
 | `Archimedean_Spiral` | 双臂阿基米德螺旋，以目标长度为下限确定圈数，并显示实际长度与外径等结果。 |
-| `Pcell_Waveguide_Bump` | 四圆弧波导长度补偿器；直接编辑增量长度、宽度、有效半径和最大角度。默认值为 0.2、0.5、20 µm 和 149°。 |
+| `Waveguide_Bump` | 四圆弧波导长度补偿器；直接编辑增量长度、宽度、有效半径和最大角度。默认值为 0.2、0.5、20 µm 和 149°。 |
 
-`Waveguide` 和 `Composite_Waveguide` 是波导转换工具创建的内部 PCell，不在 `JNULib` 的公开器件列表中直接选择。
+`Waveguide` 和 `Composite_Waveguide` 是波导转换工具创建的内部 PCell，不在 `JNULib`（Pcell components）的公开器件列表中直接选择。
 
 **弯曲参数**：Circular 使用圆弧半径；Bezier 使用半径和 `B`，界面显示计算出的 `Rmax/Rmin`；Euler 使用 `Rmax/Rmin`，界面显示有效半径 `Reff`。相关界面中的弯曲采样点数自动计算并只读；修改输入后，适用的只读派生字段实时刷新。
 
@@ -47,9 +47,9 @@
 
 ### 3. 固定器件与黑盒
 
-`JNULib_BlackBox` 随仓库提供 29 个固定黑盒 GDS（原有 24 个，加五个器件：`Crossing4`、`1310_TE_Terminator`、`1550_TE_Terminator`、`1310_Ybranch`、`1550_Ybranch`）。这五个固定器件在 `JNULib` 中使用相同新名称。所有 PCell，包括 `Pcell_Waveguide_Bump`，仅在 `JNULib` 中提供，不加入黑盒库。黑盒仅保留矩形占位、PinRec 端口与端口名、DevRec 边界及器件名标签；两款光开关还显示 M1 加热器和 M2 接触区 Path。
+36 份黑盒分为 1550nm（26 个）与 1310nm（11 个），双波段耦合器在两组中共享。黑盒仅保留矩形占位、PinRec 端口与端口名、DevRec 边界及器件名标签；光开关还显示 M1 加热器和 M2 接触区 Path。
 
-全部固定白盒 GDS 均由另行授权的 [JNU-MWP-SOI-Library](https://github.com/Jerry-behappy/JNU-MWP-SOI-Library) 提供，公开 PDK 仓库不含白盒 GDS。按 [README 中的白盒说明](../README.md#更新与白盒-gds) 安装后即可在 `JNULib` 使用，无需另装 EBeam。五个 EBeam 来源器件保留全部 Text（含 Y 分支说明文字）；原始模型文字不表示新增 JNU 仿真模型。取得白盒文件不会自动把已放置的黑盒替换为真实结构，交付前必须检查实际引用的器件。
+全部固定白盒 GDS 均由另行授权的 [JNU-MWP-SOI-Library](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-Library) 提供，公开 PDK 仓库不含白盒 GDS。按 [README 中的白盒说明](../README.md#更新与白盒-gds) 安装后即可在 `JNULib` 使用，无需另装 EBeam。五个 EBeam 来源器件保留全部 Text（含 Y 分支说明文字）；原始模型文字不表示新增 JNU 仿真模型。取得白盒文件不会自动把已放置的黑盒替换为真实结构，交付前必须检查实际引用的器件。
 
 ### 4. 菜单与快捷键
 
@@ -143,12 +143,12 @@
 
 [Back to README](../README.md)
 
-This guide describes the current `JNULib`, `JNULib_BlackBox`, and `JNU_MWP_PDK` menus. Follow the [Git clone installation instructions](../README.md#git-clone-installation-windows). Geometry parameters use micrometers unless stated otherwise.
+This guide describes the current libraries and `JNU_MWP_SOI_PDK` menu. Follow the [Git clone installation instructions](../README.md#git-clone-installation-windows). Geometry parameters use micrometers unless stated otherwise.
 
 ### Getting Started
 
 1. Install the clone, restart KLayout, and open or create an editable layout using the `JNU_MWP_PDK` technology.
-2. Use Instance with `JNULib` for PCells or `JNULib_BlackBox` for fixed blackboxes.
+2. Use Instance with the `JNULib` entry marked `Pcell components` for PCells. For fixed devices, check the wavelength and black-box designation following `JNULib`.
 3. Edit the input parameters and inspect the derived fields marked `[uneditable]` before placing a device.
 4. Draw or connect waveguides, check their ports, then run DRC on the intended cell.
 5. Save GDS and keep a separate backup before PDK upgrades, flattening, or layer deletion.
@@ -160,7 +160,7 @@ New ordinary PCell instances use built-in defaults. Path to Waveguide settings a
 
 | Public PCell | Purpose |
 |---|---|
-| `Pcell_Thermo_Optic_Phase_Shifter` | Single-arm thermal phase shifter with adjustable heater and contact dimensions and Si waveguide width. |
+| `Thermo_Optic_Phase_Shifter` | Single-arm thermal phase shifter with adjustable heater and contact dimensions and Si waveguide width. |
 | `Straight_Waveguide` | Constant-width straight waveguide. |
 | `Bend_90deg` | Circular, Bezier, or Euler 90-degree bend. |
 | `S_Bend` | S-shaped connection with configurable length, offset, and width. |
@@ -169,13 +169,13 @@ New ordinary PCell instances use built-in defaults. Path to Waveguide settings a
 | `Paperclip_Spiral` | Paperclip delay line with configurable turns, spacing, and ports. |
 | `Paperclip_Spiral_with_Composite_Waveguide` | Paperclip with straight width on horizontal straights, bend width on vertical straights and bends, and tapers on straight sections. |
 | `Archimedean_Spiral` | Dual-arm Archimedean spiral sized to meet a target-length lower bound. |
-| `Pcell_Waveguide_Bump` | Four-arc length-compensation waveguide. Edit incremental length, width, effective radius, and maximum angle; defaults are 0.2, 0.5, 20 µm, and 149°. |
+| `Waveguide_Bump` | Four-arc length-compensation waveguide. Edit incremental length, width, effective radius, and maximum angle; defaults are 0.2, 0.5, 20 µm, and 149°. |
 
 The internal `Waveguide` and `Composite_Waveguide` PCells are created by the routing tools, not selected from the public library list. Circular uses a radius; Bezier adds `B` and displays derived `Rmax/Rmin`; Euler uses `Rmax/Rmin` and displays `Reff`. Bend sampling is automatic and read-only, with applicable derived fields refreshed as inputs change.
 
 Spiral ports use `type1` for same-side, `type2` for opposite-side offset, and `type3` for opposite-side equal-height ports. For a single-width spiral, `gap` is edge-to-edge spacing and `pitch = width + gap`. Check local spacing separately for composite widths and taper regions. Spiral `L` is centerline length and `delta_L = L - abs(opt2.x - opt1.x)` is extra geometric length, not a propagation time.
 
-The repository includes 29 fixed blackboxes: the original 24 plus `Crossing4`, `1310_TE_Terminator`, `1550_TE_Terminator`, `1310_Ybranch`, and `1550_Ybranch`. The five fixed whitebox cells in `JNULib` use the same new names. All PCells, including `Pcell_Waveguide_Bump`, are available only in `JNULib` and are excluded from the blackbox library. Blackboxes retain rectangular footprints, PinRec ports and names, DevRec bounds, and a device-name label; the two optical switches also display M1 heaters and M2 contact paths. All fixed whitebox GDS files are installed separately from the authorized [JNU-MWP-SOI-Library](https://github.com/Jerry-behappy/JNU-MWP-SOI-Library), as described in the [README](../README.md#updates-and-whitebox-gds). The five EBeam-derived whiteboxes retain their original Text and need no EBeam installation. Original EBeam model annotations do not provide a JNU simulation model. Installing whitebox files does not automatically replace already placed blackbox instances.
+The 36 blackboxes are grouped by wavelength. Both groups include the same dual-band edge coupler. Blackboxes retain rectangular footprints, PinRec ports and names, DevRec bounds, and a device-name label; optical switches also display M1 heaters and M2 contact paths. All fixed whitebox GDS files are installed separately from the authorized [JNU-MWP-SOI-Library](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-Library), as described in the [README](../README.md#updates-and-whitebox-gds). The five EBeam-derived whiteboxes retain their original Text and need no EBeam installation. Original EBeam model annotations do not provide a JNU simulation model. Installing whitebox files does not automatically replace already placed blackbox instances.
 
 ### Menus and Shortcuts
 

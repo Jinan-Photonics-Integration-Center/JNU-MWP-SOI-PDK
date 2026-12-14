@@ -26,14 +26,14 @@ def probe():
     technology = pya.Technology.technology_by_name("JNU_MWP_SOI_PDK")
     assert Path(technology.eff_layer_properties_file()).resolve() == (package / "layers.lyp").resolve()
     assert not any("_v1." in name for name in pya.Library.library_names())
-    white = pya.Library.library_by_name("JNULib")
-    black = pya.Library.library_by_name("JNULib_BlackBox")
+    white = pya.Library.library_by_name("JNULib_Pcell")
+    black = pya.Library.library_by_name("JNULib_BlackBox_1550")
     assert white and black, "未自动注册器件库"
     expected_pcells = {
-        "Pcell_Bend_90deg", "Pcell_Microring_DoubleBus", "Pcell_Archimedean_Spiral",
-        "Pcell_Paperclip_Spiral", "Pcell_Paperclip_Spiral_with_Composite_Waveguide",
-        "Pcell_Taper", "Pcell_S_Bend", "Pcell_Straight_Waveguide",
-        "Pcell_Thermo_Optic_Phase_Shifter", "Pcell_Waveguide_Bump",
+        "Bend_90deg", "Microring_DoubleBus", "Archimedean_Spiral",
+        "Paperclip_Spiral", "Paperclip_Spiral_with_Composite_Waveguide",
+        "Taper", "S_Bend", "Straight_Waveguide",
+        "Thermo_Optic_Phase_Shifter", "Waveguide_Bump",
     }
     assert set(white.layout().pcell_names()) == expected_pcells
     assert not black.layout().pcell_names(), "黑盒库不应注册 PCell"
@@ -51,8 +51,11 @@ def probe():
         source.read(str(path))
         for cell in source.top_cells():
             name = public_names.get(cell.name, cell.name)
-            assert white.layout().cell(name), "固定器件未加载：" + name
-            assert black.layout().cell(name), "黑盒器件未加载：" + name
+            from JNU_MWP_tools.core.component_libraries import BLACK, WHITE, fixed_targets
+            assert fixed_targets(name)
+            for band, short in fixed_targets(name):
+                for groups in (WHITE, BLACK):
+                    assert pya.Library.library_by_name(groups[band]).layout().cell(short), name
 
     app = pya.Application.instance()
     window = app.main_window()
@@ -90,7 +93,7 @@ def probe():
     assert {"Waveguide", "Composite_Waveguide"} <= set(layout.pcell_names())
     top = layout.create_cell("LAB_SMOKE_TEST")
     for i, name in enumerate(sorted(expected_pcells)):
-        cell = layout.create_cell(name, "JNULib", {})
+        cell = layout.create_cell(name, "JNULib_Pcell", {})
         assert cell and not cell.bbox(layout.layer(1, 0)).empty(), "PCell 几何为空：" + name
         top.insert(pya.CellInstArray(cell.cell_index(), pya.Trans(i * 1000000, 0)))
     fixture = home / "lab_smoke.gds"

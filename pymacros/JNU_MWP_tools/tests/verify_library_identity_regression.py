@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-09
+# 时间: 2026-12
 
 """验证 JNU 器件库的注册身份不随发行版本变化。"""
 
@@ -18,63 +18,48 @@ import JNULib  # noqa: E402,F401
 import JNULib_BlackBox  # noqa: E402,F401
 
 
-WHITE_LIBRARY = "JNULib"
-BLACKBOX_LIBRARY = "JNULib_BlackBox"
-LEGACY_LIBRARY_NAMES = (
-    "JNULib_v1.0",
-    "JNULib_v1.1",
-    "JNULib_BlackBox_v1.0",
-    "JNULib_BlackBox_v1.1",
-)
+from tempfile import TemporaryDirectory
 
-
-def _assert(condition, message):
-    if not condition:
-        raise RuntimeError(message)
-
-
-def _library_count(name):
-    return sum(
-        1
-        for library_id in pya.Library.library_ids()
-        if pya.Library.library_by_id(library_id) is not None
-        and pya.Library.library_by_id(library_id).name() == name
-    )
+from JNU_MWP_tools.core.component_libraries import BLACK, WHITE, DUAL_NAME, PCELL_LIBRARY
+from JNU_MWP_tools.core.pdk_identity import PDK_VERSION, TECHNOLOGY_NAME
 
 
 def main():
-    white = pya.Library.library_by_name(WHITE_LIBRARY)
-    blackbox = pya.Library.library_by_name(BLACKBOX_LIBRARY)
-    _assert(white is not None, "未注册稳定白盒库 JNULib。")
-    _assert(blackbox is not None, "未注册稳定黑盒库 JNULib_BlackBox。")
-    _assert(_library_count(WHITE_LIBRARY) == 1, "白盒库出现重复注册。")
-    _assert(_library_count(BLACKBOX_LIBRARY) == 1, "黑盒库出现重复注册。")
-    _assert("v1." not in white.name(), "白盒库名仍带发行版本号。")
-    _assert("v1." not in blackbox.name(), "黑盒库名仍带发行版本号。")
-    _assert(
-        str(white.description).startswith("v1.3,"),
-        "白盒库未在说明栏显示当前发行版本。",
-    )
-    _assert(
-        str(blackbox.description).startswith("v1.3,"),
-        "黑盒库未在说明栏显示当前发行版本。",
-    )
-
-    for legacy_name in LEGACY_LIBRARY_NAMES:
-        _assert(
-            pya.Library.library_by_name(legacy_name) is None,
-            "旧版库名仍注册在当前会话中: %s" % legacy_name,
-        )
-
-    layout = pya.Layout()
-    cell = layout.create_cell(
-        "Pcell_Straight_Waveguide", WHITE_LIBRARY, {"width": 0.5, "length": 50.0}
-    )
-    _assert(cell is not None, "稳定库名无法创建公开 PCell。")
-    _assert(not cell.bbox().empty(), "公开 PCell 未生成几何。")
-    print("OK: JNU library names are stable and descriptions display the release version.")
-    return 0
+    names = [pya.Library.library_by_id(i).name() for i in pya.Library.library_ids()]
+    expected = {PCELL_LIBRARY, *BLACK.values()}
+    if set(names).intersection(WHITE.values()):
+        expected.update(WHITE.values())
+    assert sorted(n for n in names if n.startswith("JNULib")) == sorted(expected)
+    ly = pya.Layout()
+    top = ly.create_cell("TEST")
+    placed = {}
+    for name in sorted(expected):
+        lib = pya.Library.library_by_name(name)
+        assert PDK_VERSION in lib.description and TECHNOLOGY_NAME in lib.description
+        if name == PCELL_LIBRARY:
+            devices = list(lib.layout().pcell_names())
+            assert len(devices) == 10 and "Taper" in devices
+        else:
+            devices = [c.name for c in lib.layout().top_cells()]
+            assert len(devices) == (26 if name.endswith("_1550") else 11)
+            assert DUAL_NAME in devices and "PBS" in devices
+        for short in devices:
+            assert not short.startswith(("Pcell_", "1310_", "1550_"))
+            cell = ly.create_cell(short, name, {}) if name == PCELL_LIBRARY else ly.create_cell(short, name)
+            assert cell and not cell.bbox().empty(), (name, short)
+            y = len(placed) * 300000
+            top.insert(pya.CellInstArray(cell.cell_index(), pya.Trans(0, y)))
+            placed[y] = (name, short)
+    with TemporaryDirectory() as folder:
+        path = str(Path(folder) / "groups.gds")
+        ly.write(path)
+        reopened = pya.Layout()
+        reopened.read(path)
+        actual = {i.trans.disp.y: (i.cell.library().name(), i.cell.basic_name())
+                  for i in reopened.cell("TEST").each_inst()}
+        assert actual == placed
+    print("PASS", len(expected), "libraries,", len(placed), "placements")
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()

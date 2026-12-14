@@ -37,7 +37,7 @@ def check(cell, layout, heater_l, heater_w, contact_l, contact_w, wg_w):
 
 
 def main():
-    name = "Pcell_Thermo_Optic_Phase_Shifter"
+    name = "Thermo_Optic_Phase_Shifter"
     for params, sizes in [
         ({}, (100000, 3000, 15000, 10000, 500)),
         (dict(heater_length=75, heater_width=2.4, contact_length=18,
@@ -46,7 +46,7 @@ def main():
         layout = pya.Layout()
         layout.dbu = 0.001
         top = layout.create_cell("TOP")
-        child = layout.create_cell(name, "JNULib", params)
+        child = layout.create_cell(name, "JNULib_Pcell", params)
         top.insert(pya.CellInstArray(child.cell_index(), pya.Trans()))
         check(child, layout, *sizes)
         with tempfile.TemporaryDirectory() as folder:

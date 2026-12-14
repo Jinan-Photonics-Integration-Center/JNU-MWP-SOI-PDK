@@ -35,7 +35,7 @@ PORT_ANNOTATIONS = {
 def _port_annotation_texts(cell):
     layout = cell.layout()
     return [s.text for s in cell.shapes(layout.layer(10, 0)).each()
-            if s.is_text() and s.text.string != cell.name + " (black box)"]
+            if s.is_text() and not s.text.string.endswith(" (black box)")]
 
 
 def main():
@@ -84,17 +84,17 @@ def main():
                 "1550_TE_Terminator", "1550_2um_terminator"} & names
     assert not {"ebeam_crossing4", "ebeam_terminator_te1310", "ebeam_terminator_te1550",
                 "ebeam_y_1310", "ebeam_y_1550"} & names
-    library = pya.Library.library_by_name("JNULib_BlackBox")
-    assert library is not None
-    assert library.layout().cell("1550_PR") is None
-    assert library.layout().cell("1550_PR_TM0_TE0") is None
-    assert not list(library.layout().pcell_names())
+    from JNU_MWP_tools.core.component_libraries import BLACK, fixed_targets
     for name in names:
-        registered = library.layout().cell(name)
+        band, short = fixed_targets(name)[0]
+        library = pya.Library.library_by_name(BLACK[band])
+        assert library is not None and not list(library.layout().pcell_names())
+        assert library.layout().cell("PR_TM0_TE0") is None
+        registered = library.layout().cell(short)
         assert registered is not None, name
         verify_port_straights(registered, library.layout())
         target = pya.Layout()
-        instance_cell = target.create_cell(name, "JNULib_BlackBox")
+        instance_cell = target.create_cell(short, BLACK[band])
         assert instance_cell is not None and not instance_cell.bbox().empty(), name
         verify_port_straights(instance_cell, target)
         disk = pya.Layout()

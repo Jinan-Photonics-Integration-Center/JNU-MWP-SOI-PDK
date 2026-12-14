@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-11
+# 时间: 2026-12
 
 """只读汇总波导、独立 90° 弯及普通 Spiral，按宽度计长并排除渐变段。"""
 
@@ -37,7 +37,7 @@ def _waveguide_kind(cell):
             "Waveguide": "single", "Composite_Waveguide": "composite",
             "Bend_90deg": "bend90", "Pcell_Bend_90deg": "bend90",
         }.get(declaration.name())
-    if re.match(r"^(?:<defunct>)?(?:JNULib\.)?(?:Pcell_)?Bend_90deg(?:$|[_$])", cell.name):
+    if re.match(r"^(?:<defunct>)?(?:JNULib(?:_Pcell)?\.)?(?:Pcell_)?Bend_90deg(?:$|[_$])", cell.name):
         return "bend90"
     for key in (WAVEGUIDE_KIND_PROPERTY, WAVEGUIDE_KIND_GDS_PROPERTY):
         kind = cell.property(key)
@@ -54,7 +54,7 @@ def _spiral_kind(cell):
     """识别普通及复合回形针，兼容公开 PCell 名和无上下文的旧 GDS。"""
     declaration = cell.pcell_declaration()
     name = declaration.name() if declaration is not None else cell.name
-    name = re.sub(r"^(?:<defunct>)?(?:JNULib\.)?(?:Pcell_)?", "", name)
+    name = re.sub(r"^(?:<defunct>)?(?:JNULib(?:_Pcell)?\.)?(?:Pcell_)?", "", name)
     if name.startswith(("Paperclip_Spiral_with_Composite_Waveguide", "CompPclip(")):
         return "composite_spiral"
     for prefix, kind in (("Paperclip_Spiral", "paperclip"), ("Archimedean_Spiral", "archimedean")):

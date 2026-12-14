@@ -17,21 +17,14 @@ import pya       # KLayout Python API
 # KLayout 启动宏时不一定把当前文件夹加入 sys.path，
 # 因此手动加入路径，保证可以导入同目录下的 PCell 文件。
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
-# 库注册名是布局中 PCell 身份的一部分，因此必须保持稳定，不能随发行版本变化。
-# 发行版本可记录在发布包和变更记录中，但不得写入 Library 面板的识别名称。
-LIBRARY_NAME = "JNULib"
-LEGACY_LIBRARY_NAMES = ("JNULib_v1.1", "JNULib_v1.0")
-# 固定的版图库目录：这里存放已经画好的 GDS 顶层单元。
-
 if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 
 from JNU_MWP_tools.core.fixed_gds import fixed_gds_directory
-from JNU_MWP_tools.core.public_ebeam_cells import FIXED_CELL_ALIASES, RENAMED_FIXED_CELLS
+from JNU_MWP_tools.core.component_libraries import PCELL_LIBRARY, register_fixed, remove_libraries
 from JNU_MWP_tools.core.pdk_identity import PDK_VERSION, TECHNOLOGY_NAME
 
 GDS_DIR = fixed_gds_directory(SCRIPT_DIR)
-SOURCE_CELL_NAMES = FIXED_CELL_ALIASES
 
 from JNU_MWP_pcells import (
     Bend90deg,
@@ -50,100 +43,30 @@ from JNU_MWP_tools.core.ui_language import localize_pcell_declaration
 from JNU_MWP_tools.core import taper_defaults
 
 
-def _delete_existing_library(library_name):
-    """删除同名旧库，避免 KLayout 热重载时保留旧的 PCell 注册状态。"""
-    for library_id in list(pya.Library.library_ids()):
-        library = pya.Library.library_by_id(library_id)
-        if library and library.name() == library_name:
-            library.delete()
-
-
-class JNULib(pya.Library):
-    """JNU 微波光子器件库：加载固定 GDS 单元并注册本地 PCell。"""
+class ParametricLibrary(pya.Library):
+    """独立注册公开 PCell，无需固定白盒。"""
 
     def __init__(self):
-        # 库名保持稳定用于 PCell 识别；发行版本放在说明栏，供 Library 面板显示。
-        self.description = "%s, JNU MWP PDK components [Technology %s]" % (PDK_VERSION, TECHNOLOGY_NAME)
-        # 器件库保持全局可见，不绑定到 JNU_MWP_SOI_PDK technology，
-        # 这样切换到其他 technology 时仍可同时调用 JNU 和 EBeam 等器件库。
-
+        self.description = f"{PDK_VERSION}, Pcell components [Technology {TECHNOLOGY_NAME}]"
         ly = self.layout()
-
-        # 先把外部 GDS 中已有的器件加载进库，再注册参数化器件。
-        self.loaded_whiteboxes = set()
-        self._load_gds_cells(ly)
-        self._register_pcells(ly)
-
-        self.register(LIBRARY_NAME)
-
-    def _load_gds_cells(self, ly):
-        """把 GDS_DIR 目录里的每个 GDS 顶层 cell 复制到 JNULib。"""
-
-        if not os.path.isdir(GDS_DIR):
-            print("%s: PCells ready; fixed whitebox GDS not installed." % LIBRARY_NAME)
-            return
-
-        available = set(os.listdir(GDS_DIR))
-        preferred = {}
-        for old, new in RENAMED_FIXED_CELLS.items():
-            for stem in (new, old):
-                if stem + ".gds" in available:
-                    preferred.setdefault(new, stem)
-                    break
-
-        for filename in sorted(available):
-            if not filename.lower().endswith(".gds") or filename.casefold() == "1550_pr.gds":
-                continue
-            canonical = RENAMED_FIXED_CELLS.get(os.path.splitext(filename)[0])
-            if canonical and preferred[canonical] + ".gds" != filename:
-                continue
-            fullpath = os.path.join(GDS_DIR, filename)
-            temp = pya.Layout()
-            temp.read(fullpath)
-            source_name = os.path.splitext(filename)[0]
-            target_name = SOURCE_CELL_NAMES.get(source_name)
-            if target_name and temp.cell(source_name) is None and temp.cell(source_name.replace("×", "*")) is None:
-                raise RuntimeError("白盒 GDS 缺少源 cell：%s" % fullpath)
-
-            for top_cell in temp.each_top_cell():
-                # KLayout 不同版本的 each_top_cell 可能返回 cell index 或 cell 对象。
-                cell = temp.cell(top_cell) if isinstance(top_cell, int) else top_cell
-                if cell.name == "1550_PR":
-                    continue
-                name = SOURCE_CELL_NAMES.get(cell.name, cell.name)
-                if target_name and cell.name == source_name.replace("×", "*"):
-                    name = target_name
-                if ly.cell(name) is not None:
-                    raise RuntimeError("白盒器件名冲突：%s" % name)
-                print("%s loading: %s" % (LIBRARY_NAME, name))
-                new_cell = ly.create_cell(name)
-                new_cell.copy_tree(cell)
-                if (not cell.bbox_per_layer(temp.layer(1, 0)).empty()
-                        and cell.bbox_per_layer(temp.layer(998, 0)).empty()):
-                    self.loaded_whiteboxes.add(name)
-
-    def _register_pcells(self, ly):
-        """注册需要出现在 Library 面板中的 PCell。"""
-
         for name, factory in (
-            ("Pcell_Bend_90deg", Bend90deg),
-            ("Pcell_Microring_DoubleBus", MicroringDoubleBus),
-            ("Pcell_Archimedean_Spiral", ArchimedeanSpiral),
-            ("Pcell_Paperclip_Spiral", PaperclipSpiral),
-            ("Pcell_Paperclip_Spiral_with_Composite_Waveguide", PaperclipSpiralWithCompositeWaveguide),
-            ("Pcell_Taper", lambda: Taper(use_last_parameters=True)),
-            ("Pcell_S_Bend", SBendWaveguide),
-            ("Pcell_Straight_Waveguide", StraightWaveguide),
-            ("Pcell_Thermo_Optic_Phase_Shifter", ThermoOpticPhaseShifter),
-            ("Pcell_Waveguide_Bump", WaveguideBump),
+            ("Bend_90deg", Bend90deg),
+            ("Microring_DoubleBus", MicroringDoubleBus),
+            ("Archimedean_Spiral", ArchimedeanSpiral),
+            ("Paperclip_Spiral", PaperclipSpiral),
+            ("Paperclip_Spiral_with_Composite_Waveguide", PaperclipSpiralWithCompositeWaveguide),
+            ("Taper", lambda: Taper(use_last_parameters=True)),
+            ("S_Bend", SBendWaveguide),
+            ("Straight_Waveguide", StraightWaveguide),
+            ("Thermo_Optic_Phase_Shifter", ThermoOpticPhaseShifter),
+            ("Waveguide_Bump", WaveguideBump),
         ):
             ly.register_pcell(name, localize_pcell_declaration(factory()))
 
 
-for legacy_library_name in LEGACY_LIBRARY_NAMES:
-    _delete_existing_library(legacy_library_name)
-_delete_existing_library(LIBRARY_NAME)
-JNULib()
+remove_libraries(("JNULib", "JNULib_v1.1", "JNULib_v1.0"))
+ParametricLibrary().register(PCELL_LIBRARY)
+register_fixed(GDS_DIR if os.path.isdir(GDS_DIR) else None, blackbox=False)
 taper_defaults.install()
 
 # EBeam PDK 已加载时，为 JNU Technology 注册同名器件库视图。该视图只改变
@@ -151,4 +74,4 @@ taper_defaults.install()
 try:
     register_ebeam_libraries_for_jnu()
 except Exception as error:
-    print("%s: EBeam library bridge skipped: %s" % (LIBRARY_NAME, error))
+    print("%s: EBeam library bridge skipped: %s" % (PCELL_LIBRARY, error))

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-09
+# 时间: 2026-12
 
 # JNU_MWP_PDK SBend connect 功能。
 # 在两个选中的 cell instance 之间自动查找水平相向 pin，并插入可编辑 S_Bend PCell。
@@ -9,6 +9,8 @@ import os
 import sys
 
 import pya
+
+from JNU_MWP_tools.core.component_libraries import PCELL_LIBRARY
 
 from JNU_MWP_tools.core.common import (
     _OpticalPin,
@@ -22,8 +24,6 @@ from JNU_MWP_tools.core.common import (
     _value,
 )
 
-JNULIB_NAME = "JNULib"
-BLACKBOX_LIBRARY_NAME = "JNULib_BlackBox"
 DEFAULT_SBEND_CONNECT_BEZIER = 0.3
 DEFAULT_SBEND_CONNECT_RADIUS = 30.0
 
@@ -125,42 +125,11 @@ def _choose_sbend_pin_pair(pins_a, pins_b):
     return best
 
 
-def _library_exists(library_name):
-    """判断指定 PCell library 是否已经注册。"""
-    try:
-        return pya.Library.library_by_name(library_name) is not None
-    except Exception:
-        return False
-
-
-def _ensure_jnu_libraries_registered():
-    """确保 JNU 相关 PCell library 已注册，便于创建可编辑 S_Bend PCell。"""
-    if _library_exists(JNULIB_NAME) or _library_exists(BLACKBOX_LIBRARY_NAME):
-        return
-
-    pymacros_dir = os.path.dirname(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    )
-    if pymacros_dir not in sys.path:
-        sys.path.insert(0, pymacros_dir)
-    try:
-        import JNULib  # noqa: F401  # 导入白盒库入口，会注册 JNULib。
-    except Exception:
-        pass
-    try:
-        import JNULib_BlackBox  # noqa: F401  # 黑盒包中只会注册 JNULib_BlackBox。
-    except Exception:
-        pass
-
-
 def _sbend_library_name():
-    """优先使用白盒 PCell 库；黑盒包中没有白盒库时回退到黑盒库。"""
-    _ensure_jnu_libraries_registered()
-    if _library_exists(JNULIB_NAME):
-        return JNULIB_NAME
-    if _library_exists(BLACKBOX_LIBRARY_NAME):
-        return BLACKBOX_LIBRARY_NAME
-    return JNULIB_NAME
+    """S_Bend 属于公开参数库，独立于授权白盒。"""
+    if pya.Library.library_by_name(PCELL_LIBRARY) is None:
+        import JNULib  # noqa: F401
+    return PCELL_LIBRARY
 
 
 def _create_sbend_connect_pcell(layout, width_um, length_um, height_um):
@@ -184,12 +153,7 @@ def _create_sbend_connect_pcell(layout, width_um, length_um, height_um):
         "bezier": DEFAULT_SBEND_CONNECT_BEZIER,
         "npoints": DEFAULT_NPOINTS,
     }
-    sbend_cell = layout.create_cell("Pcell_S_Bend", library_name, params)
-    if sbend_cell is None:
-        _ensure_jnu_libraries_registered()
-        library_name = _sbend_library_name()
-        sbend_cell = layout.create_cell("Pcell_S_Bend", library_name, params)
-    return sbend_cell
+    return layout.create_cell("S_Bend", library_name, params)
 
 
 def sbend_connect():

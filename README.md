@@ -7,11 +7,19 @@
 
 # JNU-MWP-SOI-PDK
 
-**当前版本 V1.15**
+**当前版本 V1.16**
 
-暨南大学光电混合集成实验室的 KLayout 硅光 PDK，提供 `JNU_MWP_SOI_PDK` Technology、参数化 `JNULib`、固定器件 `JNULib_BlackBox`、波导工具和 DRC。顶部功能菜单显示 `JNU_MWP_SOI_PDK V1.15`。公开仓库可独立使用 10 类 PCell 与 36 个固定黑盒；36 份固定白盒 GDS 由独立器件库授权安装。
+暨南大学光子集成研究中心的 KLayout 硅光 PDK，提供 `JNU_MWP_SOI_PDK` Technology、参数化器件、分波段的固定器件库、波导工具和 DRC。顶部功能菜单显示 `JNU_MWP_SOI_PDK V1.16`。公开仓库可独立使用 10 类 PCell 与 36 个固定黑盒；36 份固定白盒 GDS 由独立器件库授权安装。
 
 **[技术手册 V1.10（2026-11-16）](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/releases/tag/handbook-v1.10-20261116)** · **[更新说明与日期](CHANGELOG.md)**
+
+## 器件库与旧版图
+
+在 Library 中查看 **JNULib** 后面的波段和类型。1550nm 有 26 个器件，1310nm 有 11 个。带 **black-box** 的是公开黑盒，授权安装后还会显示两个白盒分类。双波段边缘耦合器在两组中共享同一份 GDS。选择 **JNULib** 中的 **Pcell components** 可放置 10 类参数化器件。
+
+器件名已去掉波段和 Pcell 前缀。例如两个波段都有 `PBS`，1310nm 有四个光端口，1550nm 有三个。请按波段选择。
+
+**升级前请备份版图。** 旧库引用可能出现 Defunct 或丢失。建议用 AI Agent 在副本中迁移器件，逐项检查端口、连接及版图完整性。启动公告可勾选“本次更新不再提示”。
 
 <a id="克隆仓库安装windows"></a><a id="git-clone-installation-windows"></a>
 ## 安装与更新
@@ -43,12 +51,12 @@
 <a id="更新与白盒-gds"></a><a id="updates-and-whitebox-gds"></a>
 ### 更新、语言与白盒
 
-- `main` 安装版每次启动会后台检查 GitHub 更新；发现新版可点击弹窗中的“立即更新”，也可使用 **JNU_MWP_SOI_PDK V1.15 → Check for PDK Updates**。开发分支不自动提示更新；完成更新后重启 KLayout。
-- 获授权后使用 **JNU_MWP_SOI_PDK V1.15 → Install / Update Whitebox Library**，从独立 [JNU-MWP-SOI-Library](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-Library) 安装 36 份固定白盒；公开 PDK 仓库不包含白盒 GDS。
+- `main` 安装版每次启动会后台检查 GitHub 更新；发现新版可点击弹窗中的“立即更新”，也可使用 **JNU_MWP_SOI_PDK V1.16 → Check for PDK Updates**。开发分支不自动提示更新；完成更新后重启 KLayout。
+- 获授权后使用 **JNU_MWP_SOI_PDK V1.16 → Install / Update Whitebox Library**，从独立 [JNU-MWP-SOI-Library](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-Library) 安装 36 份固定白盒；公开 PDK 仓库不包含白盒 GDS。
 
 ## 功能与使用说明
 
-需要用 AI 或脚本绘制版图时，参见 [JNU SOI 版图 API](docs/SOI_LAYOUT_API.md)：查询器件、按端口连线并输出 GDS。
+可选安装[本地 MCP 服务](docs/SOI_MCP.md)，让 Codex 查询器件、按端口连线并生成 GDS。
 
 **点击下方任意功能框，进入[详细使用说明](docs/USER_GUIDE.md#中文使用说明)的对应章节。** 以下菜单路径以默认 English 界面为例；切换为简体中文后，菜单名称会随之翻译。
 

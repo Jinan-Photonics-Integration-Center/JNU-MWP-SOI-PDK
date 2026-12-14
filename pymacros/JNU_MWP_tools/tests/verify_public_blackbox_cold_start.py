@@ -15,10 +15,11 @@ import pya
 def _probe():
     assert pya.Technology.has_technology("JNU_MWP_SOI_PDK")
     assert pya.Library.library_by_name("EBeam") is None
-    assert pya.Library.library_by_name("JNULib") is None
-    black = pya.Library.library_by_name("JNULib_BlackBox")
-    assert black is not None and "v1.3" in black.description
-    assert black.layout().cell("1550_PR_TM0_TE0") is None
+    assert pya.Library.library_by_name("JNULib_Pcell") is None
+    from JNU_MWP_tools.core.pdk_identity import PDK_VERSION
+    black = pya.Library.library_by_name("JNULib_BlackBox_1550")
+    assert black is not None and PDK_VERSION in black.description
+    assert black.layout().cell("PR_TM0_TE0") is None
     assert not list(black.layout().pcell_names())
     names = {
         "1550_crossing4", "1310_350nm_TE_temminator", "1550_500nm_TE_terminator",
@@ -27,11 +28,13 @@ def _probe():
     for old_name in ("ebeam_crossing4", "ebeam_terminator_te1310",
                      "ebeam_terminator_te1550", "ebeam_y_1310", "ebeam_y_1550"):
         assert black.layout().cell(old_name) is None
-    assert len(black.layout().top_cells()) == 36
-    assert black.layout().cell("Pcell_Waveguide_Bump") is None
+    assert len(black.layout().top_cells()) == 26
+    assert len(pya.Library.library_by_name("JNULib_BlackBox_1310").layout().top_cells()) == 11
+    assert black.layout().cell("Waveguide_Bump") is None
     for name in names:
+        band, short = name.split("_", 1)
         layout = pya.Layout()
-        cell = layout.create_cell(name, "JNULib_BlackBox")
+        cell = layout.create_cell(short, "JNULib_BlackBox_" + band)
         assert cell and not cell.is_pcell_variant()
         assert not cell.bbox(layout.layer(1, 0)).empty()
     Path(os.environ["JNU_BLACKBOX_COLD_REPORT"]).write_text(

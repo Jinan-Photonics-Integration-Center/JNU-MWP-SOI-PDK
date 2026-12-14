@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-10
+# 时间: 2026-12
 
 """把几何可精确匹配的旧本地 Taper／直波导关联到稳定 JNU 库。"""
 
 import pya
+
+from JNU_MWP_tools.core.component_libraries import PCELL_LIBRARY
 
 from JNU_MWP_tools.core.pcell_geometry import cell_geometry_equal
 from JNU_MWP_tools.core.ui_language import localize_pcell_declaration
@@ -12,9 +14,9 @@ from JNU_MWP_tools.core.ui_language import localize_pcell_declaration
 
 def _family(parameters):
     if {"width1", "width2", "length", "wg_layer", "pin_layer"} <= set(parameters):
-        return "Pcell_Taper"
+        return "Taper"
     if {"width", "length", "wg_layer", "pin_layer"} <= set(parameters):
-        return "Pcell_Straight_Waveguide"
+        return "Straight_Waveguide"
     return None
 
 
@@ -29,7 +31,7 @@ def pcell_context_key(cell):
     """按实际输入匹配代理身份，兼容旧参数中的整数／浮点数表示差异。"""
     params = dict(cell.pcell_parameters_by_name())
     family = _family(params)
-    if family == "Pcell_Taper":
+    if family == "Taper":
         for key in ("port1_extension_length", "port2_extension_length"):
             params.setdefault(key, 0.0)
         params.setdefault("devrec_layer", pya.LayerInfo(68, 0))
@@ -44,7 +46,7 @@ def pcell_context_key(cell):
 def prepare_pcell_recovery(layout, internal_factories=None):
     """在 Undo transaction 外预生成并逐个核对候选，不改动原实例及旧 cell。"""
     internal_factories = internal_factories or {}
-    library = pya.Library.library_by_name("JNULib")
+    library = pya.Library.library_by_name(PCELL_LIBRARY)
     original_indices = {cell.cell_index() for cell in layout.each_cell()}
     missing = list(legacy_local_cells(layout)) if library is not None else []
     for cell in list(layout.each_cell()):
@@ -61,7 +63,7 @@ def prepare_pcell_recovery(layout, internal_factories=None):
                 layout.register_pcell(family, localize_pcell_declaration(internal_factories[family]()))
             candidate = layout.create_cell(family, dict(old.pcell_parameters_by_name()))
         else:
-            candidate = layout.create_cell(family, "JNULib", dict(old.pcell_parameters_by_name()))
+            candidate = layout.create_cell(family, PCELL_LIBRARY, dict(old.pcell_parameters_by_name()))
         if (candidate is None or candidate.cell_index() in original_indices
                 or list(candidate.each_parent_inst())
                 or any(item[1] == candidate.cell_index() for item in planned)):

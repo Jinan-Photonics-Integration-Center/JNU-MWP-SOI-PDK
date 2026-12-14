@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-10
+# 时间: 2026-12
 
 """注册内部波导 PCell，并恢复 GUI 首开 GDS 时因注册过晚而展开的 cell。"""
 
@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pya
 
+from JNU_MWP_tools.core.component_libraries import PCELL_LIBRARY, install_library_labels
 from JNU_MWP_tools.core.ui_language import localize_pcell_declaration
 from JNU_MWP_tools.core.waveguide_variant_names import normalize_local_waveguide_names
 from JNU_MWP_tools.core.common import RAW_PATH_GDS_PROPERTY, RAW_PATH_PROPERTY
@@ -252,7 +253,7 @@ def _recover_loaded_view(view):
             filename = str(_property_or_call(cellview, "filename") or "")
             if (layout is None or not (_has_unrecognized_waveguides(layout) or legacy_local_cells(layout))):
                 continue
-            if legacy_local_cells(layout) and pya.Library.library_by_name("JNULib") is None:
+            if legacy_local_cells(layout) and pya.Library.library_by_name(PCELL_LIBRARY) is None:
                 # early autorun 尚未加载公开库时，留到普通 autorun 完成后再恢复。
                 continue
             if _recover_current_memory(view, cellview, layout):
@@ -431,6 +432,7 @@ def _dynamic_attach_view(main_window, index_or_view):
 
 def _on_view_created(main_window, *args):
     """处理 KLayout 视图创建事件。不同版本可能不传参数、传索引或直接传入视图对象。"""
+    install_library_labels()
     index_or_view = args[0] if args else None
     _dynamic_attach_view(main_window, index_or_view)
 
@@ -470,6 +472,7 @@ def install_internal_waveguide_registration(main_window=None):
     if main_window is None:
         return 0
 
+    install_library_labels()
     registered = sum(attach_view(view) for view in _main_window_views(main_window))
     if not _has_hook(main_window, "main_window_hooks"):
         callback = lambda *args, __window=main_window: _on_view_created(__window, *args)

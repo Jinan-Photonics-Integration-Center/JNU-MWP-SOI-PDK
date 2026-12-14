@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-10
+# 时间: 2026-12
 
 """实际经过 GUI 深复制粘贴，验证上下文式旧波导和库 PCell 不变空。"""
 
@@ -334,19 +334,19 @@ def main():
         assert not cell_geometry_equal(a, b)
         window = pya.Application.instance().main_window()
         registry.install_internal_waveguide_registration(window)
-        if pya.Library.library_by_name("JNULib") is None:
+        if pya.Library.library_by_name("JNULib_Pcell") is None:
             import JNULib
         cv = window.load_layout(str(source), 1)
         _flush()
         assert cv.layout().cell("RENAMED_LEGACY_ROUTE") is None
         waves = [cell for cell in cv.layout().each_cell() if cell.is_pcell_variant()]
-        assert sorted(cell.basic_name() for cell in waves) == ["Pcell_Straight_Waveguide", "Pcell_Taper", "Waveguide"]
+        assert sorted(cell.basic_name() for cell in waves) == ["Straight_Waveguide", "Taper", "Waveguide"]
         original_copy = verify_original_cell_tree_copy(source, "LEGACY_COPY_BRANCH", directory / "original_cell_copy.gds")
         assert original_copy["source_subtree_cells"] == 4
         report = repair_file(source, repaired)
         assert report["restored_count"] == 3 and report["static_count"] == 1, report
         copied = verify_clipboard_file(repaired, directory / "copied.gds")
-        assert copied["pcells"] == {"Waveguide": 1, "Pcell_Taper": 1, "Pcell_Straight_Waveguide": 1}, copied
+        assert copied["pcells"] == {"Waveguide": 1, "Taper": 1, "Straight_Waveguide": 1}, copied
         _dirty_memory_and_undo(source)
     print("PASS: original-file Cells-tree subcell copy, legacy recovery, exact geometry gate and reopened PCells", flush=True)
 

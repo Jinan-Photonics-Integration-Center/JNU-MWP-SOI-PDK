@@ -32,16 +32,17 @@ def _probe():
 
     app = pya.Application.instance()
     window = app.main_window()
-    assert MENU_TITLE == "JNU_MWP_SOI_PDK V1.15"
+    assert MENU_TITLE == "JNU_MWP_SOI_PDK V1.16"
     assert pya.Technology.has_technology(TECHNOLOGY_NAME)
     assert not pya.Technology.has_technology(LEGACY_TECHNOLOGY_NAME)
     assert app.get_config("initial-technology") == TECHNOLOGY_NAME
     technology = pya.Technology.technology_by_name(TECHNOLOGY_NAME)
     assert Path(technology.eff_layer_properties_file()).resolve() == (package / "layers.lyp").resolve()
-    black = pya.Library.library_by_name("JNULib_BlackBox")
-    assert black and len(black.layout().top_cells()) == 36
+    black = pya.Library.library_by_name("JNULib_BlackBox_1550")
+    assert black and len(black.layout().top_cells()) == 26
+    assert len(pya.Library.library_by_name("JNULib_BlackBox_1310").layout().top_cells()) == 11
     assert TECHNOLOGY_NAME in black.description
-    white = pya.Library.library_by_name("JNULib")
+    white = pya.Library.library_by_name("JNULib_Pcell")
     black_only = os.environ["JNU_IDENTITY_MODE"] == "black"
     assert (white is None) == black_only
     if white:
@@ -53,9 +54,9 @@ def _probe():
     top = layout.create_cell("IDENTITY_TEST")
     cellview.cell = top
     if white:
-        child = layout.create_cell("Pcell_Straight_Waveguide", "JNULib", {"length": 50.0, "width": 0.5})
+        child = layout.create_cell("Straight_Waveguide", "JNULib_Pcell", {"length": 50.0, "width": 0.5})
     else:
-        child = layout.create_cell("1550_crossing4", "JNULib_BlackBox")
+        child = layout.create_cell("crossing4", "JNULib_BlackBox_1550")
     assert child and not child.bbox().empty()
     top.insert(pya.CellInstArray(child.cell_index(), pya.Trans()))
     area = pya.Region(top.begin_shapes_rec(layout.layer(1, 0))).area()

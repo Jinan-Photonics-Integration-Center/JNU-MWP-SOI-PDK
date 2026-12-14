@@ -22,16 +22,16 @@ from JNU_MWP_tools.core.devrec import (  # noqa: E402
 )
 
 
-LIBRARY_NAME = "JNULib"
+LIBRARY_NAME = "JNULib_Pcell"
 SI_LAYER = pya.LayerInfo(1, 0)
 PIN_LAYER = pya.LayerInfo(1, 10)
 DEVREC_LAYER = pya.LayerInfo(68, 0)
 DBU = 0.001
 NEW_DEVREC_PCELLS = (
-    "Pcell_Microring_DoubleBus",
-    "Pcell_Archimedean_Spiral",
-    "Pcell_Paperclip_Spiral",
-    "Pcell_Paperclip_Spiral_with_Composite_Waveguide",
+    "Microring_DoubleBus",
+    "Archimedean_Spiral",
+    "Paperclip_Spiral",
+    "Paperclip_Spiral_with_Composite_Waveguide",
 )
 
 
@@ -115,16 +115,16 @@ def main():
     public_names = sorted(library.layout().pcell_names())
     expected_public = sorted(
         (
-            "Pcell_Bend_90deg",
-            "Pcell_Microring_DoubleBus",
-            "Pcell_Archimedean_Spiral",
-            "Pcell_Paperclip_Spiral",
-            "Pcell_Paperclip_Spiral_with_Composite_Waveguide",
-            "Pcell_Taper",
-            "Pcell_S_Bend",
-            "Pcell_Straight_Waveguide",
-            "Pcell_Thermo_Optic_Phase_Shifter",
-            "Pcell_Waveguide_Bump",
+            "Bend_90deg",
+            "Microring_DoubleBus",
+            "Archimedean_Spiral",
+            "Paperclip_Spiral",
+            "Paperclip_Spiral_with_Composite_Waveguide",
+            "Taper",
+            "S_Bend",
+            "Straight_Waveguide",
+            "Thermo_Optic_Phase_Shifter",
+            "Waveguide_Bump",
         )
     )
     if public_names != expected_public:
@@ -148,18 +148,18 @@ def main():
         ("top_parallel", {"drop_bus_position": "top_parallel"}),
     )
     for label, params in microring_variants:
-        cell = _create(layout, "Pcell_Microring_DoubleBus", params)
-        _assert_new_devrec(cell, layout, "Pcell_Microring_DoubleBus", label)
+        cell = _create(layout, "Microring_DoubleBus", params)
+        _assert_new_devrec(cell, layout, "Microring_DoubleBus", label)
         top.insert(pya.CellInstArray(cell.cell_index(), pya.Trans(x_offset, 0)))
         x_offset += max(100000, cell.bbox().width() + 10000)
         created.append(cell)
 
     straight = _create(
         layout,
-        "Pcell_Straight_Waveguide",
+        "Straight_Waveguide",
         {"width": 0.75, "length": 12.345},
     )
-    _assert_new_devrec(straight, layout, "Pcell_Straight_Waveguide", "custom")
+    _assert_new_devrec(straight, layout, "Straight_Waveguide", "custom")
     top.insert(pya.CellInstArray(straight.cell_index(), pya.Trans(x_offset, 0)))
     x_offset += max(100000, straight.bbox().width() + 10000)
     created.append(straight)

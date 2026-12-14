@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-10
+# 时间: 2026-12
 
-"""把旧版 JNULib PCell 引用迁移为 Pcell_ 名称，保留原始 GDS。"""
+"""把旧版 JNULib PCell 引用迁移至 JNULib_Pcell，保留原始 GDS。"""
 
 import argparse
 from collections import Counter
@@ -33,9 +33,14 @@ LEGACY_PCELL_FACTORIES = {
     "Paperclip_Spiral": JNULib.PaperclipSpiral,
     "Paperclip_Spiral_with_Composite_Waveguide": JNULib.PaperclipSpiralWithCompositeWaveguide,
     "Taper": JNULib.Taper,
+    "Thermo_Optic_Phase_Shifter": JNULib.ThermoOpticPhaseShifter,
+    "Waveguide_Bump": JNULib.WaveguideBump,
     "S_Bend": JNULib.SBendWaveguide,
     "Straight_Waveguide": JNULib.StraightWaveguide,
 }
+
+
+LEGACY_PCELL_FACTORIES.update({"Pcell_" + key: cls for key, cls in LEGACY_PCELL_FACTORIES.items()})
 
 
 def _legacy_name(cell):
@@ -57,7 +62,9 @@ def _geometry(cell, layout):
         if not shapes:
             continue
         layer = layout.get_info(index).to_s()
+        # 旧库注册会重建代理，比较前必须脱离指向原代理的延迟迭代器。
         region = pya.Region(cell.begin_shapes_rec(index))
+        region.flatten()
         special = Counter(
             (shape.to_s(), shape.prop_id)
             for shape in shapes
@@ -79,15 +86,16 @@ def _assert_same_geometry(expected, actual, label):
 
 
 def _register_legacy_declarations(names):
-    """只在迁移进程临时注册旧声明，正常器件列表仍只有 Pcell_ 名称。"""
+    """只在迁移进程临时注册旧声明，不向正常会话添加旧库。"""
     library = pya.Library.library_by_name("JNULib")
-    if library is None:
-        raise RuntimeError("当前进程未加载 JNULib。")
+    if library is not None:
+        raise RuntimeError("请在独立进程中迁移。")
+    library = pya.Library()
     for name in sorted(names):
         factory = LEGACY_PCELL_FACTORIES[name]
         declaration = JNULib.localize_pcell_declaration(factory())
         library.layout().register_pcell(name, declaration)
-    library.refresh()
+    library.register("JNULib")
 
 
 def _migrate(source, output):
@@ -113,6 +121,7 @@ def _migrate(source, output):
     baseline = {name: _geometry(original.cell(name), original) for name, _ in old_cells}
     top_names = sorted(cell.name for cell in original.top_cells())
 
+    original._destroy()
     _register_legacy_declarations({old_name for _, old_name in old_cells})
     layout = pya.Layout()
     layout.read(str(source))
@@ -125,7 +134,7 @@ def _migrate(source, output):
         library = old.pcell_library()
         if declaration.name() != old_name or library is None or library.name() != "JNULib":
             raise RuntimeError("旧 PCell 身份与 GDS 不一致：%s" % name)
-        new = layout.create_cell("Pcell_" + old_name, "JNULib", dict(old.pcell_parameters_by_name()))
+        new = layout.create_cell(old_name.removeprefix("Pcell_"), "JNULib_Pcell", dict(old.pcell_parameters_by_name()))
         if new is None or not new.is_pcell_variant():
             raise RuntimeError("无法创建新版 PCell：%s" % name)
         _assert_same_geometry(baseline[name], _geometry(new, layout), name)
@@ -164,7 +173,7 @@ def _migrate(source, output):
         for name in expected_new_names:
             cell = check.cell(name)
             library = cell.pcell_library() if cell is not None and cell.is_pcell_variant() else None
-            if library is None or library.name() != "JNULib":
+            if library is None or library.name() != "JNULib_Pcell":
                 raise RuntimeError("保存重读后 PCell 身份未恢复：%s" % name)
         if output.exists():
             raise RuntimeError("输出文件在迁移期间已存在：%s" % output)

@@ -1,7 +1,7 @@
 interface:
   display_name: "JNU_MWP_PDK"
-  short_description: "Develop and package the JNU KLayout photonic PDK."
-  default_prompt: "Use $jnu-mwp-pdk to update, verify, or package the JNU_MWP_PDK KLayout PDK."
+  short_description: "Use JNU SOI MCP for layouts and maintain the KLayout PDK."
+  default_prompt: "Use $jnu-mwp-pdk and the jnu_soi MCP tools for SOI device queries and new GDS layouts. Follow the PDK workflows for development, verification and packaging."
 policy:
   allow_implicit_invocation: true
 

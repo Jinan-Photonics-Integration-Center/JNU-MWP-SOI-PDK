@@ -41,6 +41,8 @@ EXPECTED_SHORTCUTS = {
     "jnu_action_reload_jnu_pdk": "Ctrl+Alt+R",
     "jnu_action_update_pdk": "",
     "jnu_action_install_private": "",
+    "jnu_action_replace_blackboxes": "",
+    "jnu_action_generate_cell_blocks": "",
 }
 _PERSISTENT_CONFIG_KEYS = (
     "key-bindings",
@@ -161,6 +163,8 @@ def _set_configured_shortcuts(app):
         "jnu_action_reload_jnu_pdk": "jnu_mwp_pdk_menu",
         "jnu_action_update_pdk": "jnu_mwp_pdk_menu",
         "jnu_action_install_private": "jnu_mwp_pdk_menu",
+        "jnu_action_generate_cell_blocks": "jnu_mwp_pdk_menu.layout",
+        "jnu_action_replace_blackboxes": "jnu_mwp_pdk_menu.layout",
     }
     for item_id, shortcut in EXPECTED_SHORTCUTS.items():
         mapping[parent_by_id[item_id] + "." + item_id] = "'%s'" % shortcut
@@ -322,7 +326,7 @@ def _run_regression(app, main_window):
     library_count = sum(
         1
         for library_id in pya.Library.library_ids()
-        if pya.Library.library_by_id(library_id).name() == "JNULib"
+        if pya.Library.library_by_id(library_id).name() == "JNULib_Pcell"
     )
     _assert(library_count == 1, "GUI 重载后存在重复 JNULib。")
     print("OK: menu, shortcuts and Reload JNU PDK remained stable after repeated GUI reloads.")

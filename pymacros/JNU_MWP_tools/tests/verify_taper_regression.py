@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-09
+# 时间: 2026-12
 
 """验证 Taper 两端直波导延伸、端口位置和 GDS 重读。"""
 
@@ -18,7 +18,7 @@ if str(PYMACROS_DIR) not in sys.path:
 import JNULib  # noqa: E402,F401  注册 JNULib。
 
 
-LIBRARY_NAME = "JNULib"
+LIBRARY_NAME = "JNULib_Pcell"
 SI_LAYER = pya.LayerInfo(1, 0)
 PIN_LAYER = pya.LayerInfo(1, 10)
 DEVREC_LAYER = pya.LayerInfo(68, 0)
@@ -26,7 +26,7 @@ DBU = 0.001
 
 
 def _create(layout, params=None):
-    cell = layout.create_cell("Pcell_Taper", LIBRARY_NAME, params or {})
+    cell = layout.create_cell("Taper", LIBRARY_NAME, params or {})
     if cell is None:
         raise RuntimeError("无法创建 Taper PCell。")
     return cell

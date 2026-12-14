@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# 时间: 2026-09
+# 时间: 2026-12
 """验证 JNU Waveguide PCell 的几何与 Path 可逆数据。"""
 
 import json
@@ -27,8 +27,8 @@ from JNU_MWP_tools.core.common import (  # noqa: E402
 )
 import JNU_MWP_tools.actions.path_to_waveguide as path_tool  # noqa: E402
 import JNU_MWP_tools.actions.waveguide_to_path as reverse_tool  # noqa: E402
+from JNU_MWP_tools.core.component_libraries import PCELL_LIBRARY
 from JNU_MWP_tools.actions.path_to_waveguide import (  # noqa: E402
-    JNULIB_NAME,
     _create_waveguide_cell,
     _path_to_dpath,
     _store_waveguide_recovery_property,
@@ -245,9 +245,9 @@ def _check_public_library_excludes_internal_pcells():
     """公开 JNULib 只展示可直接放置器件，不包含工具内部波导 PCell。"""
     import JNULib  # noqa: F401  导入入口会注册 JNULib。
 
-    library = pya.Library.library_by_name(JNULIB_NAME)
+    library = pya.Library.library_by_name(PCELL_LIBRARY)
     if library is None:
-        raise RuntimeError("未找到 %s。" % JNULIB_NAME)
+        raise RuntimeError("未找到 %s。" % PCELL_LIBRARY)
     public_names = set(library.layout().pcell_names())
     unexpected = public_names.intersection({"Waveguide", "Composite_Waveguide"})
     if unexpected:

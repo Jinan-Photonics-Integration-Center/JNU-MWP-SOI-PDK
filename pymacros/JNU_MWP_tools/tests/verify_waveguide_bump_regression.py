@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-10
+# 时间: 2026-12
 
 """验证 Waveguide_Bump 的端口直段、直弯相切、无折回和 GDS 重读。"""
 
@@ -27,8 +27,8 @@ from JNU_MWP_pcells.waveguide_bump import (  # noqa: E402
     port_land_dbu,
 )
 
-LIBRARY_NAME = "JNULib"
-PCell_NAME = "Pcell_Waveguide_Bump"
+LIBRARY_NAME = "JNULib_Pcell"
+PCell_NAME = "Waveguide_Bump"
 SI_LAYER = pya.LayerInfo(1, 0)
 PIN_LAYER = pya.LayerInfo(1, 10)
 DEVREC_LAYER = pya.LayerInfo(68, 0)

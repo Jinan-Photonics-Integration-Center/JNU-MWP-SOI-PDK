@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-11
+# 时间: 2026-12
 
 """在不重启 KLayout 的情况下重新加载 JNU_MWP_PDK 运行时代码。"""
 
@@ -11,8 +11,8 @@ import sys
 import pya
 
 
-LIBRARY_NAME = "JNULib"
-BLACKBOX_LIBRARY_NAME = "JNULib_BlackBox"
+from JNU_MWP_tools.core.component_libraries import BLACK, WHITE, PCELL_LIBRARY
+
 INTERNAL_WAVEGUIDE_PCELLS = ("Waveguide", "Composite_Waveguide")
 _THIS_MODULE = __name__
 _PYMACROS_DIR = os.path.dirname(
@@ -144,17 +144,18 @@ def _reload_runtime(layouts):
         _purge_runtime_modules()
         importlib.import_module("JNULib")
         importlib.import_module("JNULib_BlackBox")
-        library = pya.Library.library_by_name(LIBRARY_NAME)
-        if library is None:
-            raise RuntimeError("重新导入后未找到 %s。" % LIBRARY_NAME)
-        blackbox_library = pya.Library.library_by_name(BLACKBOX_LIBRARY_NAME)
-        if blackbox_library is None:
-            raise RuntimeError("重新导入后未找到 %s。" % BLACKBOX_LIBRARY_NAME)
+        libraries = {}
+        for name in (PCELL_LIBRARY, *BLACK.values(), *WHITE.values()):
+            lib = pya.Library.library_by_name(name)
+            if lib is not None:
+                libraries[name] = lib
+            elif name not in WHITE.values():
+                raise RuntimeError("重新导入后未找到 %s。" % name)
     except Exception as error:
         raise RuntimeError("重新导入 Python/PCell 模块阶段失败：%s" % error) from error
 
     # Library.refresh 更新所有引用公开库的 client layout。
-    for public_library in (library, blackbox_library):
+    for public_library in libraries.values():
         try:
             public_library.refresh()
         except Exception as error:
@@ -173,8 +174,9 @@ def _reload_runtime(layouts):
                 % (layout_index, error)
             ) from error
     return {
-        "library": library,
-        "blackbox_library": blackbox_library,
+        "library": libraries[PCELL_LIBRARY],
+        "blackbox_library": libraries[BLACK["1550"]],
+        "libraries": libraries,
         "layout_count": len(layouts),
         "internal_refresh_count": internal_refresh_count,
     }
