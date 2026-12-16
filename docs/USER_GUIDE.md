@@ -22,7 +22,14 @@
 <a id="zh-devices"></a>
 ### 2. 器件与参数
 
-`JNULib`（Pcell components）中可直接放置的 10 类 PCell：
+`JNULib`（Pcell components）提供两个公开固定标记。放置原点为 Si 图形外框中心。名称和用途使用原生 Text（10/0），可单独隐藏。标记不含光端口，无需安装白盒。
+
+| 固定标记 | Si 1/0 尺寸 | 说明 |
+|---|---|---|
+| `Edge_coupler_maker` | 80 × 150 µm | 边缘耦合对准标记，中线宽 6 µm。 |
+| `Dicing_maker` | 600 × 300 µm | 划片十字。横臂中心比外框中心高 2.131 µm。 |
+
+同一分类还提供 10 类 PCell。
 
 | PCell | 主要用途与参数 |
 |---|---|
@@ -157,6 +164,13 @@ New ordinary PCell instances use built-in defaults. Path to Waveguide settings a
 
 <a id="en-devices"></a>
 ### Device Libraries
+
+The **Pcell components** group includes two public fixed markers. Each origin is at the center of the Si bounding box. The name and purpose are native text labels on 10/0. Neither marker requires a whitebox installation or has optical ports.
+
+| Fixed marker | Si 1/0 size | Description |
+|---|---|---|
+| `Edge_coupler_maker` | 80 × 150 µm | Edge coupler alignment mark with a 6 µm center line. |
+| `Dicing_maker` | 600 × 300 µm | Dicing cross with the horizontal arm 2.131 µm above the bounding box center. |
 
 | Public PCell | Purpose |
 |---|---|

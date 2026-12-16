@@ -139,8 +139,8 @@ def _list_components(library, query):
         lib = _library(name, optional=not library)
         if lib is None:
             continue
-        names = list(lib.pcell_names()) if name == PCELL_LIBRARY else [
-            cell.name for cell in lib.top_cells() if not cell.is_pcell_variant()]
+        names = list(lib.pcell_names())
+        names.extend(cell.name for cell in lib.top_cells() if not cell.is_pcell_variant())
         entries[name] = sorted(n for n in names if query.casefold() in n.casefold())
     return {"libraries": entries}
 

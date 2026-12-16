@@ -33,6 +33,10 @@ async def verify(session, folder):
 
     libs = (await call("list_components"))["libraries"]
     assert "Taper" in libs["JNULib_Pcell"] and "JNULib_1550" not in libs
+    for name, bbox in (("Edge_coupler_maker", [-40, -75, 40, 75]), ("Dicing_maker", [-300, -150, 300, 150])):
+        assert name in libs["JNULib_Pcell"]
+        info = await call("get_component_info", name=name, library="JNULib_Pcell")
+        assert info["bbox_um"] == bbox and not info["parameters"] and not info["ports"]
     for band, count in (("1310", 4), ("1550", 3)):
         info = await call("get_component_info", name="PBS", library="JNULib_BlackBox_" + band)
         assert len(info["ports"]) == count

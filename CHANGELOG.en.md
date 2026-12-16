@@ -9,6 +9,10 @@
 
 Updates are listed newest first. Historical dates follow Git commit dates in Beijing time (UTC+8). Related changes on the same day are grouped; the full commit history shows the content and timestamp of every commit.
 
+## 2026-12-16 · V1.17 development
+
+- Added `Edge_coupler_maker` and `Dicing_maker` as public fixed markers in Pcell components. Both use Si 1/0 with labels on Text 10/0, have no optical ports and can be placed in KLayout or via MCP.
+
 ## 2026-12-14 · V1.17 development
 
 - The local MCP server can now preview GDS by cell, layer and region, sum waveguide lengths by width, and run native KLayout DRC with marker locations and a full report.
