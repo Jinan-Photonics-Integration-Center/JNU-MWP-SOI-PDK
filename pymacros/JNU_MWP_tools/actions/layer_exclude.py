@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 创建者: Junyi Zhang
-# 时间: 2026-10
+# 时间: 2026-12
 
 """
 KLayout GUI 宏脚本：Layer Exclude。
@@ -44,7 +44,7 @@ KEEP_LAYER_SPECS = [
     ("LayerMLOpen", 13, 0, "金属焊盘开口层"),
     ("LayerText", 10, 0, "文本标记层（Layer 10）"),
     ("LayerDeepTrench", 201, 0, "深槽隔离层"),
-    ("LayerKeepOut", 202, 0, "Keep out 禁布区"),
+    ("LayerKeepOut", 202, 0, "曝光拼接识别"),
     ("LayerDicing", 210, 0, "划片层"),
 ]
 
@@ -204,6 +204,9 @@ def _current_layout_and_cell():
 def _layer_label(name, layer, datatype, description):
     """生成弹窗中每个图层复选框的显示文字。"""
     datatype_text = "*" if datatype is None else str(datatype)
+    # 保留 LayerKeepOut 配置键，沿用用户的保留和合并选项。
+    if name == "LayerKeepOut":
+        name = "Stitching Recognition"
     return "%-16s input(%s,%s)  %s" % (name, layer, datatype_text, description)
 
 

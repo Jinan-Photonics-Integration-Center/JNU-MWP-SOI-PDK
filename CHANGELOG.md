@@ -11,6 +11,7 @@
 
 ## 2026-12-16 · V1.17 开发版
 
+- 图层面板和 Layer Exclude 中的 202/0 更名为 `Stitching Recognition`（曝光拼接识别），保留原有勾选状态。
 - 在 Pcell components 增加公开固定标记 `Edge_coupler_maker` 和 `Dicing_maker`。两者使用 Si 1/0，名称与说明在 Text 10/0，无光端口，可通过 KLayout 或 MCP 放置。`Dicing_maker` 标明沿长边方向划片。
 
 ## 2026-12-14 · V1.17 开发版

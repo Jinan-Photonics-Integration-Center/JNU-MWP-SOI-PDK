@@ -11,6 +11,7 @@ Updates are listed newest first. Historical dates follow Git commit dates in Bei
 
 ## 2026-12-16 · V1.17 development
 
+- Renamed 202/0 to `Stitching Recognition` in the Layers panel and Layer Exclude. Existing selections are preserved.
 - Added `Edge_coupler_maker` and `Dicing_maker` as public fixed markers in Pcell components. Both use Si 1/0 with labels on Text 10/0, have no optical ports and can be placed in KLayout or via MCP. The `Dicing_maker` label identifies the long edge as the dicing direction.
 
 ## 2026-12-14 · V1.17 development
