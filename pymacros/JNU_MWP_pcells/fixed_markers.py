@@ -36,5 +36,5 @@ def register_fixed_markers(layout):
              (-50, high), (-50, 150), (50, 150), (50, high),
              (300, high), (300, low), (50, low), (50, -150)]
     dicing = layout.create_cell("Dicing_maker")
-    _label(dicing, "Dicing alignment", -175, 94, 14)
+    _label(dicing, "Dice along the long edge", -175, 94, 10)
     dicing.shapes(si).insert(pya.DPolygon([pya.DPoint(x, y) for x, y in cross]).to_itype(layout.dbu))

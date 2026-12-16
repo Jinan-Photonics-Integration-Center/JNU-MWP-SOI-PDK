@@ -27,7 +27,7 @@
 | 固定标记 | Si 1/0 尺寸 | 说明 |
 |---|---|---|
 | `Edge_coupler_maker` | 80 × 150 µm | 边缘耦合对准标记，中线宽 6 µm。 |
-| `Dicing_maker` | 600 × 300 µm | 划片十字。横臂中心比外框中心高 2.131 µm。 |
+| `Dicing_maker` | 600 × 300 µm | 沿 600 µm 长边方向划片。横臂中心比外框中心高 2.131 µm。 |
 
 同一分类还提供 10 类 PCell。
 
@@ -170,7 +170,7 @@ The **Pcell components** group includes two public fixed markers. Each origin is
 | Fixed marker | Si 1/0 size | Description |
 |---|---|---|
 | `Edge_coupler_maker` | 80 × 150 µm | Edge coupler alignment mark with a 6 µm center line. |
-| `Dicing_maker` | 600 × 300 µm | Dicing cross with the horizontal arm 2.131 µm above the bounding box center. |
+| `Dicing_maker` | 600 × 300 µm | Dice along the 600 µm long edge. The horizontal arm is 2.131 µm above the bounding box center. |
 
 | Public PCell | Purpose |
 |---|---|
