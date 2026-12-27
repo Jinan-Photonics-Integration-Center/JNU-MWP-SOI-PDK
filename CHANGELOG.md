@@ -5,9 +5,13 @@
 
 # 更新说明
 
-[返回 README](README.md) · [完整提交记录](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.17/)
+[返回 README](README.md) · [完整提交记录](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.18/)
 
 按更新日期倒序排列。历史日期采用 Git 提交日期（北京时间，UTC+8），同一天的相关改动合并说明；完整提交记录可查看每一次提交的内容与时间。
+
+## 2026-12-27 · V1.18 开发版
+
+- V1.17 已通过 [PR #20](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/pull/20) 合入 `main`。开发分支与 KLayout 菜单版本已更新至 V1.18，技术手册仍为 V1.17。
 
 ## 2026-12-27 · V1.17
 
