@@ -26,6 +26,7 @@ from JNU_MWP_tools.core.pdk_identity import PDK_VERSION, TECHNOLOGY_NAME
 
 GDS_DIR = fixed_gds_directory(SCRIPT_DIR)
 
+from JNU_MWP_pcells.fixed_markers import register_fixed_markers
 from JNU_MWP_pcells import (
     Bend90deg,
     MicroringDoubleBus,
@@ -44,11 +45,12 @@ from JNU_MWP_tools.core import taper_defaults
 
 
 class ParametricLibrary(pya.Library):
-    """独立注册公开 PCell，无需固定白盒。"""
+    """公开 PCell 和固定工艺标记，无需授权白盒。"""
 
     def __init__(self):
         self.description = f"{PDK_VERSION}, Pcell components [Technology {TECHNOLOGY_NAME}]"
         ly = self.layout()
+        register_fixed_markers(ly)
         for name, factory in (
             ("Bend_90deg", Bend90deg),
             ("Microring_DoubleBus", MicroringDoubleBus),

@@ -76,7 +76,11 @@ def _matches_static(cell, reference, dbu, legacy_name=None):
 def replace_in_view(view):
     if view is None or not view.active_cellview().is_valid() or not view.is_editable():
         raise ValueError("请先打开可编辑的版图。 / Open a layout in edit mode.")
-    layout = view.active_cellview().layout()
+    return replace_in_layout(view.active_cellview().layout(), view)
+
+
+def replace_in_layout(layout, view=None):
+    """Batch callers discard the unsaved layout on failure; GUI callers use undo."""
     blackboxes = {band: lib for band, name in BLACK.items()
                   if (lib := pya.Library.library_by_name(name)) is not None}
     if not blackboxes:
@@ -120,7 +124,8 @@ def replace_in_view(view):
         raise ValueError("缺少以下器件的授权白盒，已取消替换 / Missing whiteboxes:\n" + "\n".join(sorted(missing)))
     if not plan:
         return 0
-    view.transaction(TITLE)
+    if view is not None:
+        view.transaction(TITLE)
     changed = False
     try:
         for cell, instances, library, source in plan:
@@ -138,11 +143,14 @@ def replace_in_view(view):
             if instances and cell.is_top():
                 layout.prune_cell(cell.cell_index(), -1)
     except Exception:
+        if view is None:
+            raise
         view.commit()
         if changed:
             pya.Application.instance().main_window().cm_undo()
         raise
-    view.commit()
+    if view is not None:
+        view.commit()
     return len(plan)
 
 

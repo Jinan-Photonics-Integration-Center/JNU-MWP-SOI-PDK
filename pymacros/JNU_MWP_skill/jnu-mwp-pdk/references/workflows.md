@@ -23,6 +23,13 @@
 - `connect` 仅连接等宽端口，`via` 只写中间曼哈顿拐点。宽度不同需显式放置 Taper。独立波导用 `waveguide`，传完整的 `points` 和 `width`。服务不自动避障。
 - `output_name` 仅填文件基名，省略路径、版本号和扩展名。每次调用独立建图，按报错的操作序号修正后重新提交完整方案。用返回的 `instances` 核对顶层端口，按 `gds` 返回实际文件路径。
 
+### 分析磁盘 GDS
+
+- 三个工具都接收 `gds` 和可选的 `cell`。多顶层时以用户指定的单元为准。相对文件名从服务输出目录解析，外部目录需要在注册时指定 `--input-dir`。
+- 预览局部时向 `preview_layout` 传入 `{"gds":"SOI_LINK_v1.gds","layers":["1/0","1/10"],"box_um":[-2,-2,2,2]}`。实际使用时替换为所需的版本和区域，私有版图加 `"inline":false`。
+- `measure_waveguide_length` 按实际标注、层级缩放和阵列数量计长。检查 `by_width`、`excluded_leaf_count` 与 `excluded_composite_taper_um`。遇到复合宽度螺旋或关键标注缺失时报告原因，禁止以零代替。
+- `run_drc` 使用已保存的 `JNU_MWP_DRC.lydrc`。以 `marker_count` 和 `by_rule` 汇总，`markers` 只返回样本。若要定位标记，给 `bbox_um` 四边加余量后作为同一单元的预览窗口。原生规则未覆盖的连通性或黑盒内部结构需另行说明。
+
 ## Merge and Next Development Version
 
 - 固定器件修改涉及两个仓库时，先推送 Library main 的白盒及元数据，再推送 PDK 开发分支的映射、重新生成的黑盒及验收；两边完成后才合并 PDK。文件名、顶层名和库显示名一起核对，本机已安装白盒也应同步，遇到用户手动修改须先保留备份。
@@ -74,7 +81,7 @@
 
 ## Runtime Reload
 
-- `JNU_MWP_SOI_PDK V1.16 → Reload JNU PDK` 在当前菜单回调退出后异步执行，避免重建菜单时销毁正在触发的 Action。待触发的单次 timer 只能由 `reload_pdk` 模块级引用保存，禁止写入或读取 `MainWindow` 的动态 Python 属性；重复触发必须合并为一次。
+- `JNU_MWP_SOI_PDK V1.17 → Reload JNU PDK` 在当前菜单回调退出后异步执行，避免重建菜单时销毁正在触发的 Action。待触发的单次 timer 只能由 `reload_pdk` 模块级引用保存，禁止写入或读取 `MainWindow` 的动态 Python 属性；重复触发必须合并为一次。
 - 清除 `JNU_MWP_pcells`、`JNU_MWP_tools` 与 `JNULib` 模块缓存后从磁盘重新导入；同名公开库只保留一个，并调用 `Library.refresh()` 更新全部 client layout。
 - 对已打开 layout 中现存的 `Waveguide` / `Composite_Waveguide` 以同名新声明调用 `register_pcell`，保持 PCell ID 不变，再调用 `Layout.refresh()` 重算已有 variant。
 - 菜单宏注册必须幂等：删除全部已知 action item、替换主窗口持久 action 列表后再插入。重建前以稳定 action ID 保存当前 `pya.Action.shortcut`；若当前值已为空，则从 `Application.get_config("key-bindings")` 中相同完整菜单路径恢复，且不得改写用户配置。成功只写短暂状态栏消息，失败弹窗且不得删除用户布局对象。

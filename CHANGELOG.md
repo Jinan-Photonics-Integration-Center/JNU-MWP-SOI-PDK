@@ -5,9 +5,32 @@
 
 # 更新说明
 
-[返回 README](README.md) · [完整提交记录](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.16/)
+[返回 README](README.md) · [完整提交记录](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.17/)
 
 按更新日期倒序排列。历史日期采用 Git 提交日期（北京时间，UTC+8），同一天的相关改动合并说明；完整提交记录可查看每一次提交的内容与时间。
+
+## 2026-12-27 · V1.17
+
+- 中英文 README 的手册链接已标明 V1.17，可下载 12 月 24 日发布的中文 PDF。
+
+## 2026-12-26 · V1.17
+
+- 同步 1550 nm 50:50 TE 输入偏振旋转器的黑盒外框与输出端口位置。
+
+## 2026-12-23 · V1.17 开发版
+
+- 本地 MCP 新增版图查询、副本编辑与两组波导长度比较。支持光栅间距、批量连线、复合波导、阵列、跨 GDS 拼版、金属焊盘、端口和图层处理。黑盒替换须另行安装授权白盒库并启用白盒选项。
+
+## 2026-12-16 · V1.17 开发版
+
+- 图层面板和 Layer Exclude 中的 202/0 更名为 `Stitching Recognition`（曝光拼接识别），保留原有勾选状态。
+- 在 Pcell components 增加公开固定标记 `Edge_coupler_maker` 和 `Dicing_maker`。两者使用 Si 1/0，名称与说明在 Text 10/0，无光端口，可通过 KLayout 或 MCP 放置。`Dicing_maker` 标明沿长边方向划片。
+
+## 2026-12-14 · V1.17 开发版
+
+- 本地 MCP 新增按单元、图层和区域预览 GDS，按宽度统计波导长度，以及调用 KLayout 原生 DRC 生成带标记位置的检查报告。
+
+- V1.16 已通过 [PR #19](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/pull/19) 合入 `main`。开发分支和 PDK 菜单版本已更新至 V1.17。
 
 ## 2026-12-14 · V1.16 器件库分类与本地 MCP
 

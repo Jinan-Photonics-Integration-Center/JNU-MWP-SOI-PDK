@@ -5,9 +5,32 @@
 
 # Changelog
 
-[Back to README](README.en.md) · [Full commit history](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.16/)
+[Back to README](README.en.md) · [Full commit history](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/commits/JNU_MWP_PDK_V1.17/)
 
 Updates are listed newest first. Historical dates follow Git commit dates in Beijing time (UTC+8). Related changes on the same day are grouped; the full commit history shows the content and timestamp of every commit.
+
+## 2026-12-27 · V1.17
+
+- Both READMEs now identify the Chinese handbook released on December 24 as V1.17.
+
+## 2026-12-26 · V1.17
+
+- Updated the blackbox footprint and output port position of the 1550 nm 50:50 TE-input polarization rotator.
+
+## 2026-12-23 · V1.17 development
+
+- Added local MCP tools for GDS inspection, editing versioned copies and comparing two groups of waveguides. Operations include grating pitch, multi-channel routing, composite guides, arrays, GDS assembly, metal pads, pins and layer filtering. Blackbox replacement requires authorized whiteboxes and explicit opt-in.
+
+## 2026-12-16 · V1.17 development
+
+- Renamed 202/0 to `Stitching Recognition` in the Layers panel and Layer Exclude. Existing selections are preserved.
+- Added `Edge_coupler_maker` and `Dicing_maker` as public fixed markers in Pcell components. Both use Si 1/0 with labels on Text 10/0, have no optical ports and can be placed in KLayout or via MCP. The `Dicing_maker` label identifies the long edge as the dicing direction.
+
+## 2026-12-14 · V1.17 development
+
+- The local MCP server can now preview GDS by cell, layer and region, sum waveguide lengths by width, and run native KLayout DRC with marker locations and a full report.
+
+- Merged V1.16 into `main` via [PR #19](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/pull/19). The development branch and PDK menu now use V1.17.
 
 ## 2026-12-14 · V1.16 device libraries and local MCP
 

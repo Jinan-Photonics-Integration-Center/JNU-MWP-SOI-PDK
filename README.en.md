@@ -7,15 +7,15 @@
 
 # JNU-MWP-SOI-PDK
 
-**Current version V1.16**
+**Current version V1.17**
 
-A KLayout silicon photonics PDK from the Photonics Integration Research Center, Jinan University. It provides the `JNU_MWP_SOI_PDK` technology, parametric devices, fixed devices grouped by wavelength, waveguide tools, and DRC. The top-level menu shows `JNU_MWP_SOI_PDK V1.16`. The public repository works independently with ten PCell types and 36 fixed blackboxes; 36 fixed whitebox GDS files are available through a separately authorized library.
+A KLayout silicon photonics PDK from the Photonics Integration Research Center, Jinan University. It provides the `JNU_MWP_SOI_PDK` technology, parametric devices, fixed devices grouped by wavelength, waveguide tools, and DRC. The top-level menu shows `JNU_MWP_SOI_PDK V1.17`. The public repository works independently with ten PCell types, two fixed markers and 36 fixed blackboxes; 36 fixed whitebox GDS files are available through a separately authorized library.
 
-**[Technical handbook V1.10 (Chinese, 2026-11-16)](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/releases/tag/handbook-v1.10-20261116)** · **[Changelog and update dates](CHANGELOG.en.md)**
+**[Technical handbook V1.17 (Chinese, 2026-12-24)](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/releases/tag/handbook-v1.10-20261116)** · **[Changelog and update dates](CHANGELOG.en.md)**
 
 ## Libraries and existing layouts
 
-Choose **JNULib** by wavelength and type. The 1550nm group contains 26 devices and the 1310nm group contains 11. The public groups say **black-box**. Installing the authorized whiteboxes adds two more groups. Both bands share one dual-band edge coupler GDS. Choose the **JNULib** entry marked **Pcell components** for ten parametric devices.
+Choose **JNULib** by wavelength and type. The 1550nm group contains 26 devices and the 1310nm group contains 11. The public groups say **black-box**. Installing the authorized whiteboxes adds two more groups. Both bands share one dual-band edge coupler GDS. Choose the **JNULib** entry marked **Pcell components** for ten parametric devices and two fixed markers, `Edge_coupler_maker` and `Dicing_maker`.
 
 Device names omit wavelength and Pcell prefixes. Select the correct band for `PBS`. The 1310nm device has four optical ports and the 1550nm device has three.
 
@@ -51,12 +51,12 @@ Copy these prompts into an AI agent **that can access local files and run comman
 <a id="updates-and-whitebox-gds"></a>
 ### Updates, language, and whiteboxes
 
-- A `main` installation checks GitHub for updates at startup. Click **Update now** in the prompt or use **JNU_MWP_SOI_PDK V1.16 → Check for PDK Updates**. Development branches do not show automatic update prompts. Restart KLayout after updating.
-- Authorized users can choose **JNU_MWP_SOI_PDK V1.16 → Install / Update Whitebox Library** to install 36 fixed whiteboxes from the separate [JNU-MWP-SOI-Library](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-Library). This public PDK repository contains no whitebox GDS.
+- A `main` installation checks GitHub for updates at startup. Click **Update now** in the prompt or use **JNU_MWP_SOI_PDK V1.17 → Check for PDK Updates**. Development branches do not show automatic update prompts. Restart KLayout after updating.
+- Authorized users can choose **JNU_MWP_SOI_PDK V1.17 → Install / Update Whitebox Library** to install 36 fixed whiteboxes from the separate [JNU-MWP-SOI-Library](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-Library). This public PDK repository contains no whitebox GDS.
 
 ## Features and user guide
 
-The optional [local MCP server](docs/SOI_MCP.md) lets Codex find devices, connect named ports, and generate GDS files.
+The optional [local MCP server](docs/SOI_MCP.md) lets Codex find devices, connect named ports, generate and preview GDS files, measure waveguide lengths, and run native KLayout DRC.
 
 **Click any card below to open its section in the [detailed user guide](docs/USER_GUIDE.md#english-user-guide).**
 

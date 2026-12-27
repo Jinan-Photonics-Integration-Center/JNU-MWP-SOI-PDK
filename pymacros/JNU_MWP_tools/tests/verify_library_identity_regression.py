@@ -36,17 +36,27 @@ def main():
     for name in sorted(expected):
         lib = pya.Library.library_by_name(name)
         assert PDK_VERSION in lib.description and TECHNOLOGY_NAME in lib.description
+        pcells = set(lib.layout().pcell_names())
         if name == PCELL_LIBRARY:
-            devices = list(lib.layout().pcell_names())
+            devices = sorted(pcells)
             assert len(devices) == 10 and "Taper" in devices
+            markers = {c.name for c in lib.layout().top_cells() if not c.is_pcell_variant()}
+            assert markers == {"Edge_coupler_maker", "Dicing_maker"}
+            devices.extend(sorted(markers))
         else:
             devices = [c.name for c in lib.layout().top_cells()]
             assert len(devices) == (26 if name.endswith("_1550") else 11)
             assert DUAL_NAME in devices and "PBS" in devices
         for short in devices:
             assert not short.startswith(("Pcell_", "1310_", "1550_"))
-            cell = ly.create_cell(short, name, {}) if name == PCELL_LIBRARY else ly.create_cell(short, name)
+            cell = ly.create_cell(short, name, {}) if short in pcells else ly.create_cell(short, name)
             assert cell and not cell.bbox().empty(), (name, short)
+            if name == PCELL_LIBRARY and short not in pcells:
+                assert not cell.is_pcell_variant()
+                assert cell.bbox() == cell.bbox(ly.layer(1, 0))
+                assert cell.bbox(ly.layer(1, 10)).empty()
+                labels = [s.text.string for s in cell.shapes(ly.layer(10, 0)).each() if s.is_text()]
+                assert len(labels) == 2 and short in labels
             y = len(placed) * 300000
             top.insert(pya.CellInstArray(cell.cell_index(), pya.Trans(0, y)))
             placed[y] = (name, short)
