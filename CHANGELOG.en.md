@@ -9,6 +9,18 @@
 
 Updates are listed newest first. Historical dates follow Git commit dates in Beijing time (UTC+8). Related changes on the same day are grouped; the full commit history shows the content and timestamp of every commit.
 
+## 2026-12-27 · V1.17
+
+- Both READMEs now identify the Chinese handbook released on December 24 as V1.17.
+
+## 2026-12-26 · V1.17
+
+- Updated the blackbox footprint and output port position of the 1550 nm 50:50 TE-input polarization rotator.
+
+## 2026-12-23 · V1.17 development
+
+- Added local MCP tools for GDS inspection, editing versioned copies and comparing two groups of waveguides. Operations include grating pitch, multi-channel routing, composite guides, arrays, GDS assembly, metal pads, pins and layer filtering. Blackbox replacement requires authorized whiteboxes and explicit opt-in.
+
 ## 2026-12-16 · V1.17 development
 
 - Renamed 202/0 to `Stitching Recognition` in the Layers panel and Layer Exclude. Existing selections are preserved.

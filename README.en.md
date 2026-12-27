@@ -11,7 +11,7 @@
 
 A KLayout silicon photonics PDK from the Photonics Integration Research Center, Jinan University. It provides the `JNU_MWP_SOI_PDK` technology, parametric devices, fixed devices grouped by wavelength, waveguide tools, and DRC. The top-level menu shows `JNU_MWP_SOI_PDK V1.17`. The public repository works independently with ten PCell types, two fixed markers and 36 fixed blackboxes; 36 fixed whitebox GDS files are available through a separately authorized library.
 
-**[Technical handbook V1.10 (Chinese, 2026-11-16)](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/releases/tag/handbook-v1.10-20261116)** · **[Changelog and update dates](CHANGELOG.en.md)**
+**[Technical handbook V1.17 (Chinese, 2026-12-24)](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/releases/tag/handbook-v1.10-20261116)** · **[Changelog and update dates](CHANGELOG.en.md)**
 
 ## Libraries and existing layouts
 

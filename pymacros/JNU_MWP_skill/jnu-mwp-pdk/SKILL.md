@@ -22,11 +22,15 @@ description: Use the jnu_soi MCP server for SOI component queries, GDS design an
 
 1. `list_components` 按波段和器件类型查找可用的注册库名与器件短名。黑盒只用于占位，白盒以本机已授权且服务实际列出的库为准。
 2. `get_component_info` 读取可编辑参数和局部端口。指定 PCell 尺寸时传入实际 `parameters`，按放置变换计算顶层端口坐标与朝向。
-3. `build_layout` 一次提交完整的 `operations`。其中 `place`、`connect`、`waveguide` 是操作类型。按返回的 `gds` 路径交付，保留自动生成的版本号。出图成功不代表已运行 DRC。
+3. `build_layout` 一次提交完整的 `operations`。除 `place`、`connect`、`waveguide` 外，按需使用 `set_pitch`、`route_bundle`、`pad_array`、`metal_route` 等操作，完整参数见 `docs/SOI_MCP.md`。按返回的 `gds` 路径交付，保留自动生成的版本号。出图成功不代表已运行 DRC。
 
 4. `preview_layout` 渲染已保存的 GDS。可选 `cell`、`layers` 和 `box_um`。私有几何默认使用 `inline:false`，仅交付本地图片路径。
 5. `measure_waveguide_length` 统计指定单元层级内已识别的波导。报告几何总长、分宽度小计和排除项，区分多分支总和、单路长度和光程。
 6. `run_drc` 对磁盘 GDS 的指定单元运行原生规则。报告标记总数、分类、位置和 `report` 路径。只有实际返回 `passed:true` 才可报告本次 DRC 通过。
+
+7. 修改已有 GDS 前调用 `inspect_layout`，按目标单元、坐标与端口选择实例，不跨文件版本复用 iN/pN 编号。在 `edit_layout` 中分步组合操作并另存。调整光栅间距时按指定端口定位。移动器件不会自动重布线，可组合 `waveguide_to_path` 与 `path_to_waveguide` 的 points 重绘目标支路。
+8. 拼版优先 `import_cell` 复制一次再用 `place_cell` 重复放置，核对 DBU 和返回的实际单元名。延时线用 `compare_waveguide_lengths` 比较两组实例，按宽度、弯曲及排除项核对，不把全版总长作为单路延迟。
+9. 白盒替换须使用已安装授权库且启用白盒的本机服务。复核剩余占位。仅在交付副本最后一步使用 `layer_exclude`，它只输出所选单元的展平结果。
 
 分析时直接传入已有文件或出图返回的 `gds`。不为检查而重建版图。参数示例和异常处理见 [MCP 调用流程](references/workflows.md#soi-mcp)。未保存的窗口内容、现有版图编辑、PDK 源码开发和回归仍使用各自的 KLayout 工作流。
 

@@ -103,15 +103,15 @@ def _section(cell, kind):
     return width, length
 
 
-def _measure(layout, cell, max_details):
+def _measure(layout, cell, max_details, selected=None):
     totals = Counter()
     ignored = Counter()
     details = []
-    count = rows = 0
+    count = rows = known_bends = unknown_bends = 0
     excluded = 0.0
 
     def visit(parent, inst, scale, copies):
-        nonlocal count, rows, excluded
+        nonlocal count, rows, excluded, known_bends, unknown_bends
         child = inst.cell
         copies *= inst.na * inst.nb if inst.is_regular_array() else 1
         local_scale = abs(inst.cplx_trans.mag)
@@ -142,6 +142,10 @@ def _measure(layout, cell, max_details):
             return
         for w, value in parts.items():
             totals[round(w * scale, 12) if w is not None else None] += value * scale * copies
+        if bends is None:
+            unknown_bends += copies
+        else:
+            known_bends += bends * copies
         count += copies
         rows += 1
         if len(details) < max_details:
@@ -150,12 +154,19 @@ def _measure(layout, cell, max_details):
                             "length_um": round(length, 9), "total_length_um": round(length * copies, 9),
                             "bends_per_copy": bends})
 
-    # 临时父实例允许直接测量指定的叶子单元，也支持无父实例的单器件 GDS。
-    root = layout.create_cell(layout.unique_cell_name("__measure__"))
-    visit(root, root.insert(pya.CellInstArray(cell.cell_index(), pya.Trans())), 1.0, 1)
+    if selected is not None:
+        for inst in selected:
+            before = count
+            visit(cell, inst, 1.0, 1)
+            if count == before:
+                raise ValueError(f"No recognized waveguides in selected instance: {inst.cell.name}")
+    else:
+        root = layout.create_cell(layout.unique_cell_name("__measure__"))
+        visit(root, root.insert(pya.CellInstArray(cell.cell_index(), pya.Trans())), 1.0, 1)
     if not count:
         raise ValueError("No recognized JNU waveguide length data. Flattened polygons are not measured.")
     return {"total_length_um": round(math.fsum(totals.values()), 9), "copies": count,
+            "known_bends": known_bends, "copies_without_bend_count": unknown_bends,
             "by_width": [{"width_um": w, "length_um": round(value, 9)} for w, value in totals.items()],
             "excluded_composite_taper_um": round(excluded, 9), "details": details,
             "details_truncated": rows > len(details), "excluded_leaf_count": sum(ignored.values()),

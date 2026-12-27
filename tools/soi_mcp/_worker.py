@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pymacros"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import pya
+from _editing import Editing, capacity, layer_info
 
 from JNU_MWP_tools.actions import path_to_waveguide as waveguide
 from JNU_MWP_tools.core.component_libraries import (
@@ -69,10 +70,10 @@ class Port:
     direction_deg: int
 
 
-def _ports(cell, transform=None):
+def _ports(cell, transform=None, pin_layer=PIN_LAYER):
     """递归匹配同一坐标的 PinRec 文字和两点端口 Path。"""
     layout = cell.layout()
-    layer = layout.find_layer(PIN_LAYER)
+    layer = layout.find_layer(pin_layer)
     if layer is None:
         return []
     labels, paths = {}, {}
@@ -161,8 +162,10 @@ def _component_info(library, name, parameters):
     }
 
 
-class _Design:
+class _Design(Editing):
     """新建独立版图，使用调用方指定的实例 ID 引用器件。"""
+
+    ensure_library = staticmethod(_library)
 
     def __init__(self, top="TOP", dbu=0.001):
         dbu = _number(dbu)
@@ -175,6 +178,7 @@ class _Design:
         self.layout.technology_name = TECHNOLOGY_NAME
         self.cell = self.layout.create_cell(top)
         self._instances = {}
+        self._paths = {}
 
     def _point(self, point):
         x, y = _xy(point)
@@ -214,13 +218,28 @@ class _Design:
         self._instances[id] = instance
         return instance
 
-    def ports(self, id):
+    def ports(self, id, pin_layer="1/10"):
         """返回实例在顶层中的光端口坐标、朝向及宽度。"""
         try:
             inst = self._instances[id]
         except KeyError as error:
             raise ValueError(f"Unknown instance ID: {id!r}") from error
-        return _ports(inst.cell, inst.cplx_trans)
+        layer = layer_info(pin_layer)
+        if not inst.is_regular_array():
+            return _ports(inst.cell, inst.cplx_trans, layer)
+        if inst.size() > 1000:
+            raise ValueError("Array too large to expand individual pins (limit 1000).")
+        base = _ports(inst.cell, inst.cplx_trans, layer)
+        ports = []
+        for col in range(inst.na):
+            for row in range(inst.nb):
+                delta = inst.a * col + inst.b * row
+                for pin in base:
+                    x, y = pin.xy_um
+                    ports.append(Port(f"{pin.name}[{col},{row}]",
+                                      (x + delta.x * self.layout.dbu, y + delta.y * self.layout.dbu),
+                                      pin.width_um, pin.direction_deg))
+        return ports
 
     def _port(self, reference):
         if not isinstance(reference, (list, tuple)) or len(reference) != 2:
@@ -232,8 +251,8 @@ class _Design:
         return matches[0]
 
     def waveguide(self, points, *, width=0.5, radius=20.0, bend_type="Circular",
-                  bezier=0.35, euler_rmax=30.0, euler_rmin=10.0, layer="1/0"):
-        """从曼哈顿点列生成原生单宽度 Waveguide；不自动缩小半径。"""
+                  bezier=0.35, euler_rmax=30.0, euler_rmin=10.0, layer="1/0", composite=None):
+        """从曼哈顿点列生成原生单宽度或复合宽度 Waveguide；不自动缩小半径。"""
         if bend_type not in ("Circular", "Bezier", "Euler"):
             raise ValueError("bend_type must be Circular, Bezier or Euler.")
         layer = waveguide._parse_waveguide_layer(layer)
@@ -246,10 +265,19 @@ class _Design:
         path = pya.Path([self._point(point) for point in points], round(width / dbu))
         values = {"width": path.width * dbu, "radius": _number(radius), "bend_type": bend_type,
                   "bezier": _number(bezier), "Euler_Rmax": _number(euler_rmax), "Euler_Rmin": _number(euler_rmin)}
-        params = waveguide._result_from_editable_params(waveguide.TAB_SINGLE, values, dbu)
-        analysis = waveguide._analyze_path_capacity(path, params["effective_radius"], 0.0, dbu)
+        mode = waveguide.TAB_SINGLE
+        if composite:
+            mode = waveguide.TAB_COMPOSITE
+            if composite["bend_width"] < dbu:
+                raise ValueError("Bend width is less than one DBU.")
+            values["straight_width"] = values.pop("width")
+            values.update(composite)
+        params = waveguide._result_from_editable_params(mode, values, dbu)
+        analysis = capacity(path, params, dbu)
         if not analysis["possible"] or analysis["issues"]:
-            raise ValueError("Route segments cannot fit the requested effective bend radius.")
+            issues = [f"segment {x['segment_number']}: {x['length_um']:.6g} / {x['required_um']:.6g} um"
+                      for x in analysis["issues"][:10]]
+            raise ValueError("Route segments cannot fit the requested effective bend radius. " + ", ".join(issues))
         params["waveguide_layer"] = layer
         path = pya.Path(analysis["points"], path.width)
         dpath, trans = waveguide._normalize_dpath_to_origin(path.to_dtype(dbu), dbu)
@@ -257,8 +285,10 @@ class _Design:
         if child is None or child.is_empty():
             raise ValueError("Waveguide produced no geometry.")
         inst = self.cell.insert(pya.CellInstArray(child.cell_index(), trans))
-        waveguide._store_waveguide_recovery_property(inst, dpath, {"waveguide_layer": layer.to_s()})
-        waveguide._mark_waveguide(inst, "single")
+        metadata = waveguide._composite_recovery_metadata(params) or {}
+        metadata["waveguide_layer"] = layer.to_s()
+        waveguide._store_waveguide_recovery_property(inst, dpath, metadata)
+        waveguide._mark_waveguide(inst, mode)
         return inst
 
     def connect(self, start, end, via=(), **options):
@@ -306,15 +336,69 @@ class _Design:
         return target
 
 
-def _build_layout(operations, output_name, top, dbu):
+def _inspect(gds, cell, **opts):
+    design = _Design()
+    design.load(gds, cell)
+    return design.inspect(**opts)
+
+
+def _compare(gds, cell, group_a, group_b):
+    from _analysis import _measure
+    design = _Design()
+    design.load(gds, cell)
+
+    def group(keys):
+        if len(keys) != len(set(keys)) or not set(keys) <= design._instances.keys():
+            raise ValueError("Use distinct direct instance IDs from inspect_layout within each group.")
+        return _measure(design.layout, design.cell, 100,
+                        [design._instances[key] for key in keys])
+
+    a, b = group(group_a), group(group_b)
+    diff = round(a["total_length_um"] - b["total_length_um"], 9)
+    return dict(group_a=a, group_b=b, difference_um=diff, absolute_difference_um=abs(diff))
+
+
+def _build_layout(operations, output_name, top="TOP", dbu=0.001, gds=None, cell=""):
     design = _Design(top, dbu)
-    methods = {"place": design.place, "waveguide": design.waveguide, "connect": design.connect}
+    if gds:
+        design.load(gds, cell)
+        if design.cell.is_proxy() or design.cell.is_locked():
+            raise ValueError("Choose an editable local cell.")
+    methods = {name: getattr(design, name) for name in (
+        "place", "waveguide", "connect", "connect_cells", "snap", "array", "text",
+        "numerical_text_array", "make_pins", "cell_block", "layer_exclude",
+        "path_to_waveguide", "waveguide_to_path", "replace_blackboxes", "transform", "set_pitch",
+        "import_cell", "place_cell", "replace_instance", "route_bundle", "pad_array", "metal_route")}
+    results = []
     for index, op in enumerate(operations, 1):
+        kind = op.pop("op")
+        entry = {"op": kind}
         try:
-            methods[op.pop("op")](**op)
+            if kind == "layer_exclude" and index != len(operations):
+                raise ValueError("layer_exclude must be the last operation.")
+            if kind in ("box", "path", "polygon"):
+                design.geometry(kind, **op)
+            elif kind in ("connect", "connect_cells", "waveguide", "path_to_waveguide"):
+                key = op.pop("id", None)
+                if key is not None and (not key or key in design._instances):
+                    raise ValueError("Instance ID empty or already used.")
+                if kind == "connect_cells":
+                    _library(PCELL_LIBRARY)
+                    inst, detail = design.connect_cells(**op)
+                    entry.update(detail)
+                else:
+                    inst = methods[kind](**op)
+                if key:
+                    design._instances[key] = inst
+            else:
+                detail = methods[kind](**op)
+                if isinstance(detail, dict):
+                    entry.update(detail)
+            results.append(entry)
         except (KeyError, TypeError, ValueError, RuntimeError) as error:
-            raise ValueError(f"Operation {index}: {error}") from error
-    ports = {key: [p.__dict__ for p in design.ports(key)] for key in design._instances}
+            raise ValueError(f"Operation {index}: {kind}: {error}") from error
+    ports = {key: [p.__dict__ for p in design.ports(key)] for key, inst in design._instances.items()
+             if not gds and inst.size() <= 1000}
     folder = Path(os.environ["JNU_MCP_OUTPUT"])
     folder.mkdir(parents=True, exist_ok=True)
     # 只在指定目录中生成新版本，并发写入同名时继续尝试下一版。
@@ -330,7 +414,7 @@ def _build_layout(operations, output_name, top, dbu):
             break
         except FileExistsError:
             version += 1
-    return {"gds": str(target), "top": design.cell.name, "dbu": dbu,
+    return {"gds": str(target), "top": design.cell.name, "dbu": design.layout.dbu, "results": results,
             "instances": ports, "operation_count": len(operations), "drc_run": False}
 
 
@@ -344,7 +428,8 @@ if __name__ == "__main__":
             result = analyze(directory, job["tool"], **job["args"])
         else:
             handler = {"list_components": _list_components, "get_component_info": _component_info,
-                       "build_layout": _build_layout}[job["tool"]]
+                       "build_layout": _build_layout, "edit_layout": _build_layout,
+                       "inspect_layout": _inspect, "compare_waveguide_lengths": _compare}[job["tool"]]
             result = handler(**job["args"])
         result.update(pdk_version=PDK_VERSION, technology=TECHNOLOGY_NAME, units="um")
         response = json.dumps(result, allow_nan=False)
