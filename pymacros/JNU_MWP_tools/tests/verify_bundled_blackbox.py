@@ -14,7 +14,9 @@ import pya
 PYMACROS = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PYMACROS))
 import JNU_MWP_blackbox as blackbox
-from JNU_MWP_tools.release.blackbox_validation import OPTICAL_SWITCHES, verify_port_straights
+from JNU_MWP_tools.actions.replace_blackboxes import _static_target
+from JNU_MWP_tools.core.component_libraries import OPTICAL_SWITCHES
+from JNU_MWP_tools.release.blackbox_validation import verify_port_straights, verify_blackbox_gds
 
 
 # 白盒里确有标注的器件；没有源标注的器件不推断偏振和比例。
@@ -53,23 +55,9 @@ def main():
             assert cell.name not in names, "器件名称重复：%s" % cell.name
             names.add(cell.name)
             source_files[cell.name] = path
-            verify_port_straights(cell, layout)
+            verify_blackbox_gds(path, cell.name)
             pins = list(cell.shapes(layout.layer(1, 10)).each())
             assert any(shape.is_path() for shape in pins), "缺少端口：%s" % cell.name
-            assert any(shape.is_text() for shape in pins), "缺少端口名称：%s" % cell.name
-            devrec = list(cell.shapes(layout.layer(68, 0)).each())
-            assert len(devrec) == 1 and devrec[0].is_box(), cell.name
-        for cell in layout.each_cell():
-            for index in layout.layer_indices():
-                info = layout.get_info(index)
-                shapes = list(cell.shapes(index).each())
-                if shapes:
-                    allowed = {(1, 0), (1, 10), (68, 0), (10, 0), (998, 0)}
-                    if cell.name in OPTICAL_SWITCHES:
-                        allowed.update({(11, 0), (12, 0)})
-                    assert (info.layer, info.datatype) in allowed
-                if cell.name not in names:
-                    assert not shapes or (info.layer, info.datatype) == (10, 0)
     assert len(names) == 36, "黑盒器件数应为 36 个：%d" % len(names)
     assert {
         "1550_crossing4", "1310_350nm_TE_temminator", "1550_500nm_TE_terminator",
@@ -129,10 +117,20 @@ def main():
         key = lambda t: (t.string, str(t.trans), t.size, t.halign, t.valign)
         assert Counter(map(key, labels)) == Counter(map(key, _port_annotation_texts(registered))), name
         assert Counter(map(key, labels)) == Counter(map(key, _port_annotation_texts(instance_cell))), name
-        for layer in ((1, 0), (1, 10), (68, 0), (998, 0), (10, 0), (11, 0), (12, 0)):
+        for layer in ((1, 0), (1, 10), (68, 0), (998, 0), (10, 0), (11, 0), (12, 0), (201, 0)):
             disk_region = pya.Region(disk.top_cell().begin_shapes_rec(disk.layer(*layer)))
             placed_region = pya.Region(instance_cell.begin_shapes_rec(target.layer(*layer)))
             assert (disk_region ^ placed_region).is_empty(), (name, layer)
+        if name in OPTICAL_SWITCHES:
+            # 旧版静态副本完全没有深槽。深槽被局部修改的副本仍应拒绝自动替换。
+            cell = disk.top_cell()
+            refs = {band: library}
+            assert _static_target(cell, refs, disk.dbu) == (band, short), name
+            trenches = cell.shapes(disk.layer(201, 0))
+            trenches.insert(pya.Box(0, 10000, 1000, 11000))
+            assert _static_target(cell, refs, disk.dbu) is None, name
+            trenches.clear()
+            assert _static_target(cell, refs, disk.dbu) == (band, short), name
     print("PASS: %d blackboxes load and instantiate; Si port straights have the expected lengths and touch the BlackBox body." % len(names))
 
 

@@ -54,7 +54,7 @@
 
 ### 3. 固定器件与黑盒
 
-36 份黑盒分为 1550nm（26 个）与 1310nm（11 个），双波段耦合器在两组中共享。黑盒仅保留矩形占位、PinRec 端口与端口名、DevRec 边界及器件名标签；光开关还显示 M1 加热器和 M2 接触区 Path。
+36 份黑盒分为 1550nm（26 个）与 1310nm（11 个），双波段耦合器在两组中共享。黑盒仅保留矩形占位、PinRec 端口与端口名、DevRec 边界及器件名标签；光开关还显示 M1 加热器、M2 接触区 Path 和深刻蚀区域（201/0）。
 
 全部固定白盒 GDS 均由另行授权的 [JNU-MWP-SOI-Library](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-Library) 提供，公开 PDK 仓库不含白盒 GDS。按 [README 中的白盒说明](../README.md#更新与白盒-gds) 安装后即可在 `JNULib` 使用，无需另装 EBeam。五个 EBeam 来源器件保留全部 Text（含 Y 分支说明文字）；原始模型文字不表示新增 JNU 仿真模型。取得白盒文件不会自动把已放置的黑盒替换为真实结构，交付前必须检查实际引用的器件。
 
@@ -189,7 +189,7 @@ The internal `Waveguide` and `Composite_Waveguide` PCells are created by the rou
 
 Spiral ports use `type1` for same-side, `type2` for opposite-side offset, and `type3` for opposite-side equal-height ports. For a single-width spiral, `gap` is edge-to-edge spacing and `pitch = width + gap`. Check local spacing separately for composite widths and taper regions. Spiral `L` is centerline length and `delta_L = L - abs(opt2.x - opt1.x)` is extra geometric length, not a propagation time.
 
-The 36 blackboxes are grouped by wavelength. Both groups include the same dual-band edge coupler. Blackboxes retain rectangular footprints, PinRec ports and names, DevRec bounds, and a device-name label; optical switches also display M1 heaters and M2 contact paths. All fixed whitebox GDS files are installed separately from the authorized [JNU-MWP-SOI-Library](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-Library), as described in the [README](../README.md#updates-and-whitebox-gds). The five EBeam-derived whiteboxes retain their original Text and need no EBeam installation. Original EBeam model annotations do not provide a JNU simulation model. Installing whitebox files does not automatically replace already placed blackbox instances.
+The 36 blackboxes are grouped by wavelength. Both groups include the same dual-band edge coupler. Blackboxes retain rectangular footprints, PinRec ports and names, DevRec bounds, and a device-name label; optical switches also display M1 heaters, M2 contact paths, and deep trenches (201/0). All fixed whitebox GDS files are installed separately from the authorized [JNU-MWP-SOI-Library](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-Library), as described in the [README](../README.md#updates-and-whitebox-gds). The five EBeam-derived whiteboxes retain their original Text and need no EBeam installation. Original EBeam model annotations do not provide a JNU simulation model. Installing whitebox files does not automatically replace already placed blackbox instances.
 
 ### Menus and Shortcuts
 

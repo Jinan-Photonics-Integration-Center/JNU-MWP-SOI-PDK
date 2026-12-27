@@ -6,7 +6,7 @@ import re
 import pya
 
 from JNU_MWP_tools.core.blackbox_label import insert_device_label
-from JNU_MWP_tools.core.component_libraries import BLACK, WHITE, fixed_targets, source_name
+from JNU_MWP_tools.core.component_libraries import BLACK, WHITE, OPTICAL_SWITCHES, fixed_targets, source_name
 from JNU_MWP_tools.core.public_ebeam_cells import RENAMED_FIXED_CELLS
 
 TITLE = "黑盒替换为白盒 / Replace Blackboxes with Whiteboxes"
@@ -24,7 +24,7 @@ def _static_target(cell, blackboxes, dbu):
         if ref is None or not ref.is_top():
             continue
         legacy = name if name in RENAMED_FIXED_CELLS else None
-        if _matches_static(cell, ref, dbu, legacy):
+        if _matches_static(cell, ref, dbu, legacy, source_name(band, short)):
             matches.setdefault(source_name(band, short), (band, short))
     if len(matches) > 1:
         raise ValueError("无法唯一确定波段 / Ambiguous blackbox: " + cell.name)
@@ -54,9 +54,14 @@ def _isolated(cell, dbu):
     return layout
 
 
-def _matches_static(cell, reference, dbu, legacy_name=None):
+def _matches_static(cell, reference, dbu, legacy_name=None, device_name=None):
     a = _isolated(cell, dbu)
     b = _isolated(reference, dbu)
+    # 旧光开关只用深槽确定外框。仅在旧副本完全没有 201/0 时忽略参考副本的深槽。
+    if device_name in OPTICAL_SWITCHES and a.find_layer(201, 0) is None:
+        layer = b.find_layer(201, 0)
+        if layer is not None:
+            b.delete_layer(layer)
     if legacy_name:
         # 只在比较副本中恢复旧 PR 的中心字形，库中只注册正式器件。
         root = b.top_cell()

@@ -92,7 +92,7 @@ def sync_blackboxes(source, output=PYMACROS / "JNU_MWP_blackbox_gds"):
             target_names.add(target_name)
             output_names.add(output_name)
             _write_blackbox(cell, layout, staged / output_name, target_name=target_name)
-            verify_blackbox_gds(staged / output_name, target_name)
+            verify_blackbox_gds(staged / output_name, target_name, source_cell=cell)
         if len(target_names) < MINIMUM_FIXED_COUNT:
             raise RuntimeError("独立器件库中固定白盒不足 %d 个：%s" %
                                (MINIMUM_FIXED_COUNT, source))

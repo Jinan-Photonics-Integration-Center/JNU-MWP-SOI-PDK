@@ -6,11 +6,7 @@
 import pya
 
 
-OPTICAL_SWITCHES = {
-    "1550_500nm-width_optical_switch_v1",
-    "1550_2um-width_optical_switch_v1",
-    "1550_2um-500nm-width_optical_switch_v1",
-}
+from JNU_MWP_tools.core.component_libraries import OPTICAL_SWITCHES
 
 
 def verify_port_straights(cell, layout):
@@ -49,7 +45,7 @@ def verify_port_straights(cell, layout):
     assert not remaining, cell.name
 
 
-def verify_blackbox_gds(path, expected_name):
+def verify_blackbox_gds(path, expected_name, source_cell=None):
     """核对写出的单器件 GDS、端口、显示图层和标签子单元。"""
     layout = pya.Layout()
     layout.read(str(path))
@@ -64,7 +60,16 @@ def verify_blackbox_gds(path, expected_name):
     assert len(devrec) == 1 and devrec[0].is_box(), expected_name
     allowed_layers = {(1, 0), (1, 10), (68, 0), (10, 0), (998, 0)}
     if expected_name in OPTICAL_SWITCHES:
-        allowed_layers.update({(11, 0), (12, 0)})
+        allowed_layers.update({(11, 0), (12, 0), (201, 0)})
+        trench = pya.Region(top.begin_shapes_rec(layout.layer(201, 0)))
+        body = pya.Region(top.begin_shapes_rec(layout.layer(998, 0)))
+        assert not trench.is_empty() and (trench - body).is_empty(), expected_name
+        if source_cell is not None:
+            source = source_cell.layout()
+            original = pya.Region(source_cell.begin_shapes_rec(source.layer(201, 0)))
+            original.transform(pya.ICplxTrans(source.dbu / layout.dbu))
+            if not (trench ^ original).is_empty():
+                raise ValueError("光开关深刻蚀区域与白盒不一致：" + expected_name)
         m1 = pya.Region(top.begin_shapes_rec(layout.layer(11, 0)))
         contacts = list(top.shapes(layout.layer(12, 0)).each())
         assert contacts and all(s.is_path() for s in contacts), expected_name

@@ -21,7 +21,7 @@ if str(PDK_ROOT / "pymacros") not in sys.path:
     sys.path.insert(0, str(PDK_ROOT / "pymacros"))
 from JNU_MWP_tools.core.blackbox_label import TEXT_LAYER, insert_device_label
 from JNU_MWP_tools.core.pdk_identity import TECHNOLOGY_NAME as TECH_NAME
-from JNU_MWP_tools.release.blackbox_validation import OPTICAL_SWITCHES
+from JNU_MWP_tools.core.component_libraries import OPTICAL_SWITCHES
 DEFAULT_OUTPUT = Path.home() / "Desktop" / "JNU_MWP_PDK_blackbox_v1.1"
 
 TECH_FOLDER_NAME = "JNU_MWP_PDK"
@@ -405,7 +405,7 @@ def _draw_blackbox_cell(src_cell, src_layout, dst_layout, target_name=None):
     _copy_port_annotations(src_cell, dst_cell, src_layout, dst_layout, body)
     if dst_cell.name in OPTICAL_SWITCHES:
         scale = pya.ICplxTrans(src_layout.dbu / dst_layout.dbu)
-        for number in (11, 12):
+        for number in (11, 12, 201):
             dst = dst_cell.shapes(dst_layout.layer(number, 0))
             iterator = src_cell.begin_shapes_rec(src_layout.layer(number, 0))
             while not iterator.at_end():
@@ -413,10 +413,10 @@ def _draw_blackbox_cell(src_cell, src_layout, dst_layout, target_name=None):
                 transform = scale * iterator.itrans()
                 if shape.is_path():
                     dst.insert(shape.path.transformed(transform))
-                elif number == 11 and (shape.is_box() or shape.is_polygon()):
+                elif number in (11, 201) and (shape.is_box() or shape.is_polygon()):
                     dst.insert(shape.polygon.transformed(transform))
                 elif not shape.is_text():
-                    raise ValueError("光开关金属层图元类型异常：%s，层 %d" % (dst_cell.name, number))
+                    raise ValueError("光开关金属或深刻蚀层图元类型异常：%s，层 %d" % (dst_cell.name, number))
                 iterator.next()
 
     insert_device_label(dst_cell, body)

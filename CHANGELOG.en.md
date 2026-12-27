@@ -11,6 +11,7 @@ Updates are listed newest first. Historical dates follow Git commit dates in Bei
 
 ## 2026-12-27 · V1.18 development
 
+- All three 1550 nm optical switch blackboxes now show the deep trenches (201/0) from their whiteboxes. Whitebox replacement still recognizes older static copies without trenches.
 - V1.17 was merged into `main` through [PR #20](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/pull/20). The development branch and KLayout menu now use V1.18. The handbook remains at V1.17.
 
 ## 2026-12-27 · V1.17

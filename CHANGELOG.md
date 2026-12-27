@@ -11,6 +11,7 @@
 
 ## 2026-12-27 · V1.18 开发版
 
+- 三款 1550 nm 光开关黑盒新增与白盒一致的深刻蚀区域（201/0）。黑盒转白盒仍可识别未包含深槽的旧版静态副本。
 - V1.17 已通过 [PR #20](https://github.com/Jinan-Photonics-Integration-Center/JNU-MWP-SOI-PDK/pull/20) 合入 `main`。开发分支与 KLayout 菜单版本已更新至 V1.18，技术手册仍为 V1.17。
 
 ## 2026-12-27 · V1.17

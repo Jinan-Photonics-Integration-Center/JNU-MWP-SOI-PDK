@@ -14,6 +14,11 @@ WHITE = {"1550": "JNULib_1550", "1310": "JNULib_1310"}
 BLACK = {"1550": "JNULib_BlackBox_1550", "1310": "JNULib_BlackBox_1310"}
 DUAL_SOURCE = "1550_1310_3.2um-MFD_TE_edge_coupler"
 DUAL_NAME = "3.2um-MFD_TE_edge_coupler_dual_band"
+OPTICAL_SWITCHES = {
+    "1550_500nm-width_optical_switch_v1",
+    "1550_2um-width_optical_switch_v1",
+    "1550_2um-500nm-width_optical_switch_v1",
+}
 
 
 def fixed_targets(source):
